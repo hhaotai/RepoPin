@@ -92,6 +92,25 @@ def main():
         return tasks.list()
 
     @server.tool()
+    def watch_claim(claim: str, locations: list[str], title: str = "") -> dict[str, Any]:
+        """On request, remember ONE conclusion and its current source lines in one call.
+        Use 1–12 repo-relative references like src/app.py:20-26 or lib/a.ts#L5-L9.
+        Include relevant callers. No transcript or secrets. This is a new baseline, not proof
+        the claim was correct when originally written. Later use review_impact without a task ID.
+        """
+        with project.lock:
+            return tasks.watch(claim, locations, title)
+
+    @server.tool()
+    def review_impact(limit: int = 20, offset: int = 0) -> dict[str, Any]:
+        """Which previous conclusions might this checkout invalidate? No task ID required.
+        Group shared locations across saved tasks, then resume_task for a specific task.
+        Follow next_offset to review older pages. This does not switch your current task.
+        """
+        with project.lock:
+            return tasks.impact(limit, offset)
+
+    @server.tool()
     def new_investigation() -> dict[str, Any]:
         """Clear temporary IDs before switching topics. Saved tasks are unaffected."""
         with project.lock:

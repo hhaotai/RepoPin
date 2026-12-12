@@ -4,7 +4,7 @@
   "publisher": "hhaotai",
   "description": "Locate an error in your workspace, jump to relevant lines and copy selected context.",
   "repository": {"type": "git", "url": "https://github.com/hhaotai/RepoPin.git"},
-  "version": "0.3.0",
+  "version": "0.4.0",
   "engines": {"vscode": "^1.85.0"},
   "categories": ["Other"],
   "main": "./extension.js",

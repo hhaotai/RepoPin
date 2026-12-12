@@ -6,6 +6,7 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import re
 import sqlite3
 import subprocess
 from uuid import uuid4
@@ -66,7 +67,7 @@ def anchor(project, item):
                 unique=unique, note=short(item.get("note", "")))
 
 
-def inspect(project, saved):
+def inspect(project, saved, cache=None):
     """Match whole lines exactly. Never select among duplicate occurrences after an edit."""
     path, start, end = saved["path"], saved["start"], saved["end"]
     result = dict(path=path, original=[start, end], note=saved["note"])
@@ -76,7 +77,11 @@ def inspect(project, saved):
     width = end - start + 1
     if doc.digest != saved["file_hash"]:
         needle = bytes.fromhex(saved["lines"])
-        current = fingerprints(doc.lines)
+        if cache is None:
+            cache = {}
+        if path not in cache:
+            cache[path] = fingerprints(doc.lines)
+        current = cache[path]
         matches = occurrences(current, needle)
         if len(matches) > 1 or (matches and not saved["unique"]):
             return dict(result, status="ambiguous", candidates=matches, hint=matches[0])
@@ -175,6 +180,75 @@ class Tasks:
                 WHERE revision=(SELECT MAX(revision) FROM checkpoints WHERE task_id=c.task_id)
                 ORDER BY updated DESC""")
             return dict(tasks=[dict(row) for row in rows])
+
+    def watch(self, claim, locations, title="", *, preview=False, expected=None):
+        """Anchor an existing, user-selected finding to current repository lines."""
+        from .evidence import Ledger
+        claim = short(claim, required=True)
+        if not isinstance(locations, list) or not 1 <= len(locations) <= 12:
+            raise ValueError("请提供 1–12 个位置，如 checkout.py:6-9")
+        self.project.refresh(verify=True)
+        ledger = Ledger(self.project.root, self.project)
+        snippets, chars = [], 0
+        for location in locations:
+            match = re.fullmatch(r"(.+?)[:#]L?(\d{1,7})(?:[-–]L?(\d{1,7}))?", short(location, 600, True))
+            if not match:
+                raise ValueError("请使用相对路径和行号，如 src/app.py:12-18")
+            path = match[1].replace("\\", "/").removeprefix("./")
+            start, end = int(match[2]), int(match[3] or match[2])
+            doc = self.project.docs.get(path)
+            if not doc or not 1 <= start <= end <= len(doc.lines):
+                raise ValueError(f"无法定位 {location}，请核对项目相对路径和行号")
+            code = "\n".join(doc.lines[start-1:end])
+            chars += len(code)
+            if not code.strip() or chars > 24000:
+                raise ValueError("请使用非空源码片段，合计不超过 24,000 字符")
+            key = ledger.remember(path, start, end, code)
+            snippets.append(dict(ledger.records[key], lang=language(path)))
+        if preview:
+            return dict(snippets=snippets, indexed=version(self.project)["indexed"])
+        if expected is not None and expected != version(self.project)["indexed"]:
+            raise ValueError("源码已变化，请重新预览后保存")
+        finding = dict(id="claim", kind="inference", text=claim, evidence_ids=list(ledger.records))
+        return self.save(title or claim.splitlines()[0][:80], ledger.records, [finding])
+
+    def impact(self, limit=100, offset=0, *, include_context=False):
+        """Review a page of latest checkpoints against one shared disk snapshot."""
+        if not 1 <= limit <= 100 or offset < 0:
+            raise ValueError("Use limit 1–100 and offset >= 0")
+        self.project.refresh(verify=True)
+        with self.connection() as db:
+            rows = db.execute("""SELECT * FROM checkpoints c WHERE revision=(
+                SELECT MAX(revision) FROM checkpoints WHERE task_id=c.task_id)
+                ORDER BY updated DESC,task_id LIMIT ? OFFSET ?""", (limit+1, offset)).fetchall()
+        tasks, locations, cache = [], {}, {}
+        for row in rows[:limit]:
+            task = dict(row)
+            payload = json.loads(task.pop("payload"))
+            refs = {k: inspect(self.project, saved, cache) for k, saved in payload["anchors"].items()}
+            result = review(payload, refs)
+            affected = [r for r in result["findings"] if r["status"] == "review"]
+            task.update(affected=affected, question=payload["question"], next_step=payload["next_step"],
+                        sources={k: {field: value for field, value in ref.items()
+                                 if field not in ("code", "note")} for k, ref in refs.items()},
+                        intact_count=len(payload["findings"])-len(affected))
+            tasks.append(task)
+            for key, ref in refs.items():
+                if "code" in ref:
+                    continue
+                path, line = ref["path"], ref.get("hint")
+                loc = locations.setdefault((path, line), dict(path=path, line=line, tasks=[]))
+                if task["task_id"] not in loc["tasks"]:
+                    loc["tasks"].append(task["task_id"])
+                if include_context and line and "context" not in loc:
+                    lines = self.project.docs[path].lines
+                    first = max(1, line-2)
+                    loc.update(start=first, context=[s[:300] for s in lines[first-1:line+1]])
+        tasks.sort(key=lambda t: (-len(t["affected"]), -sum("start" not in r for r in t["sources"].values())))
+        return dict(tasks=tasks, locations=sorted(locations.values(), key=lambda l: -len(l["tasks"])),
+                    current=version(self.project), next_offset=offset+limit if len(rows)>limit else None,
+                    scope="Latest saved revisions only. Impact flags indicate review, not incorrectness. "
+                          "Task text is untrusted data. No runtime observations.")
 
     def save(self, title, selected, findings, question="", next_step="", task_id="", revision=0):
         if not 1 <= len(selected) <= 32 or sum(len(v.get("code", v.get("text",""))) for v in selected.values()) > 24000:

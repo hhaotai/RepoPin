@@ -2,23 +2,34 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="repopin" content="{{nonce}}">
-<title>RepoPin · 代码工作台</title>
-<link rel="stylesheet" href="/assets/app.css">
-<script defer src="/assets/vendor/cytoscape.min.js"></script>
-<script defer src="/assets/vendor/highlight.min.js"></script>
-<script defer src="/assets/app.js"></script>
+<title>RepoPin · 变更影响</title>
+<style>
+[hidden]{display:none!important}
+#boot{font:15px/1.8 "Segoe UI","Microsoft YaHei",sans-serif;color:#24273a;max-width:470px;margin:14vh auto;padding:28px}
+#boot strong{font-size:22px;color:#5753dc}
+/* styles */
+</style>
+<script async src="/assets/vendor/cytoscape.min.js"></script>
+<script async src="/assets/vendor/highlight.min.js"></script>
 </head>
 <body>
-<header>
-  <div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#a5f3c4"/><path d="M12 8 5 16l7 8m8-16 7 8-7 8" stroke="#123638" stroke-width="2.8" fill="none"/><circle cx="16" cy="16" r="3.6" fill="#156254"/></svg>RepoPin</div>
-  <b id="repo">正在连接</b><span id="branch" class="badge"></span>
+<section id="boot" role="status"><strong>RepoPin</strong>
+  <h2>请从本地服务打开工作台</h2>
+  <p>双击项目根目录的 <b>Handoff.cmd</b> 查看演示，或将代码文件夹拖到 <b>RepoPin.cmd</b> 上。保持终端开启，使用它显示的本机网址。</p>
+  <p>直接打开 index.html 无法连接仓库。如果已启动服务，请重新打开终端里的网址。</p>
+</section>
+<div id="shell" hidden>
+<header id="top">
+  <div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#6056e8"/><g fill="none" stroke="white" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"><path d="M10 10v12m0-4c0-5 12 0 12-8"/><circle cx="10" cy="8.5" r="2.4"/><circle cx="10" cy="23" r="2.4"/><circle cx="22" cy="8.5" r="2.4"/></g></svg>RepoPin</div>
+  <div id="project"><b id="repo"></b><span id="branch"></span></div>
+  <nav id="pages"><button id="overview">变更影响</button><button id="explore">代码工作台</button><button id="tasks">任务记录</button></nav>
   <div class="push"></div>
-  <button id="tasks">继续任务</button>
-  <button id="quick" title="搜索文件、符号或文本">⌕　快速查找　<kbd>Ctrl K</kbd></button>
-  <button id="refresh">↻　刷新索引</button>
-  <span class="online">●　本机</span>
+  <span class="online">本机</span>
+  <button id="quick" title="查找文件或符号 (Ctrl K)" aria-label="查找文件或符号"></button>
+  <button id="refresh" title="重新读取磁盘" aria-label="重新读取磁盘"></button>
 </header>
-<div class="layout">
+<section id="board" aria-label="变更影响"></section>
+<div class="layout" id="workspace" hidden>
 <aside class="left">
 <section class="query">
   <div class="bar"><h2>排查问题</h2><button id="history" class="muted">最近记录</button></div>
@@ -62,6 +73,8 @@
   </div>
 </aside>
 </div>
+</div>
 <dialog id="dialog"><div class="bar"><h2 id="dialogTitle"></h2><button id="close" aria-label="关闭">✕</button></div><div id="dialogBody"></div></dialog>
 <div id="toast" role="status"></div>
+<script nonce="{{nonce}}">/* application */</script>
 </body></html>

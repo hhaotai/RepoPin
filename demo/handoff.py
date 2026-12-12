@@ -63,7 +63,7 @@ def main():
     with TemporaryDirectory(prefix="repopin-") as name:
         folder = Path(name)
         task_id = asyncio.run(prepare(folder))
-        print("在工作台点击「继续任务」，选择 19 元订单。任务编号", task_id, flush=True)
+        print("在「变更影响」中选择 19 元订单。任务编号", task_id, flush=True)
         subprocess.run([sys.executable, "-m", "repopin.workbench", str(folder / "shop")],
                        env={**os.environ, "REPOPIN_HOME": str(folder / "memory")}, check=True)
 

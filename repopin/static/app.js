@@ -114,6 +114,7 @@ function list(mode){
     if(!names.length)out.append(node('div','当前索引里没有这类文件。','empty'));
 }
 async function search(){
+    showWorkspace();
     const query=$('query').value.trim();if(!query)return notice('请输入问题或错误栈');
     const budget=+$('budget').value, strategy=$('strategy').value, changed=$('scope').checked;
     $('locate').disabled=true;
@@ -192,6 +193,7 @@ function graph(doc){
         ()=>e.target===doc.path?navigate(e.source,'source',e.source_line):navigate(e.target,'source',e.target_line)));
 }
 async function navigate(path,view='source',line=null,remember=true){
+    showWorkspace();
     const id=++state.navigation;
     const info=await api('file',{path});
     if(id!==state.navigation)return;
@@ -312,7 +314,7 @@ function quick(){
     input.onkeydown=e=>{if(e.key==='Enter')out.querySelector('button')?.click();};
 }
 $('locate').onclick=()=>search().catch(fail);
-$('refresh').onclick=()=>load(true).catch(fail);
+$('refresh').onclick=()=>($('board').hidden?load(true):overview(pageOffset)).catch(fail);
 $('history').onclick=()=>modal('本次会话 · 最近查询',...(state.history.length?state.history.map(q=>
     entry(q.slice(0,120),'点击重新定位',()=>{$('dialog').close();$('query').value=q;return search();})):[node('p','还没有查询')]));
 $('quick').onclick=quick;$('close').onclick=()=>$('dialog').close();
@@ -376,7 +378,7 @@ $('download').onclick=()=>{
 document.addEventListener('keydown',event=>{
     if(!(event.ctrlKey||event.metaKey)||!state.index)return;
     if(event.key.toLowerCase()==='k'){event.preventDefault();quick();}
-    if(event.key==='Enter'&&!$('dialog').open){event.preventDefault();$('locate').click();}
+    if(event.key==='Enter'&&!$('dialog').open&&!$('workspace').hidden){event.preventDefault();$('locate').click();}
 });
 const statusLabel={unchanged:'原文一致',moved:'已重定位',changed:'内容变化',ambiguous:'多处匹配',unavailable:'当前不可见'};
 const kinds={fact:'观察',inference:'推断',rejected:'已排除'};
@@ -433,7 +435,7 @@ async function resume(task,revision=0){
     $('dialog').close();
     state.pins=Object.values(result.evidence).filter(p=>p.code).map(toPin);
     state.task=result;state.issue=result.title;$('query').value=result.title;
-    resetIndex(result.index);report(result);
+    showWorkspace();resetIndex(result.index);report(result);
 }
 async function taskList(){
     const {tasks}=await api('tasks'), out=node('div');
@@ -449,6 +451,7 @@ async function taskList(){
         row.append(btn('删除',async()=>{
             if(!confirm('永久删除「'+task.title+'」的所有本地版本？'))return;
             await api('delete',task);
+            if(!$('board').hidden)await overview(0);
             if(state.task?.task_id===task.task_id){
                 state.task=null;$('returnTask').hidden=true;
                 if(!state.doc)welcome();
@@ -486,4 +489,3 @@ $('returnTask').onclick=()=>{
     state.navigation++;state.trail=[];welcome();report(state.task);
 };
 $('saveTask').onclick=saveDialog;
-load().catch(fail);

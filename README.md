@@ -1,10 +1,18 @@
 # RepoPin
 
-**代码变了，AI 上次的判断还成立吗？** RepoPin 让你把一次排查保存为带源码出处的任务。下次打开工作台、VS Code 或换一个 MCP 助手，可以先看哪些依据变了、哪些判断受影响，再跳到最值得补读的那一行。
+**改了一行代码，哪些过去的判断需要重看？** RepoPin 从当前仓库反查受影响的历史判断，把多个任务中相同的补查位置合在一起。继续用 Codex、Claude Code 或其他助手就能接手。
 
 Local investigation memory for coding agents. Resume across sessions, trace stale conclusions to changed lines and keep source-backed notes in your own workspace.
 
-**v0.3 开发预览** · [任务恢复与接口](docs/HANDOFF.md) · [工作台](docs/WORKBENCH.md) · [VS Code](editors/vscode/README.md) · [开源集成与架构](docs/INTEGRATIONS.md) · [实验边界](benchmark/protocol.md)
+**v0.4 开发预览** · [任务恢复与接口](docs/HANDOFF.md) · [工作台](docs/WORKBENCH.md) · [VS Code](editors/vscode/README.md) · [开源集成与架构](docs/INTEGRATIONS.md) · [实验边界](benchmark/protocol.md)
+
+![一行改动影响两个任务，三条历史判断等待复核](demo/impact.png)
+
+### 如果你已经在用编程助手
+
+1. 工作台点「跟踪判断」，粘贴如「运费按用券前金额计算，见 checkout.py:5-8 和 pricing.py:11-12」。核对源码再保存。已连接 MCP 的助手可直接调用 `watch_claim`。
+2. 代码变化后打开「变更影响」或调用 `review_impact`。无需回忆任务编号，按共享的补查位置查看当前源码与受影响的旧判断。
+3. 点「交给助手」预览要粘贴的内容。可选择普通文本或带 MCP 任务编号的版本。只复核本机已保存的记录，不自动读取其他助手的聊天或记忆。
 
 ## 先用一个例子
 
@@ -18,7 +26,7 @@ python -m venv .venv
 .\Handoff.cmd
 ```
 
-点「继续任务」，选 **19 元订单**。演示脚本用真实 MCP 接口预先保存两项排查，关闭第一个会话，再在临时副本中只改一行结账逻辑。无需模型或密钥。其他系统在安装相同依赖后执行 `python -m demo.handoff`。
+首页「变更影响」展示两笔订单，点击 **19 元订单**。演示脚本用真实 MCP 接口预先保存两项排查，关闭第一个会话，再在临时副本中只改一行结账逻辑。无需模型或密钥。其他系统在安装相同依赖后执行 `python -m demo.handoff`。
 
 |恢复时的判断|复核结果|原因|
 |---|---|---|
@@ -28,7 +36,9 @@ python -m venv .venv
 
 点击待补查的位置。按新代码静态推导，应付金额是 0 元商品款加 8 元运费。券能否抵扣运费仍需业务确认。[查看推断依赖和接手步骤](docs/HANDOFF.md)。
 
-想自己从头排查，可打开 `Demo.cmd`，点「试试优惠券排查」。换成自己的项目，直接把目录拖到 `RepoPin.cmd` 或执行 `repopin-ui /path/to/repo`。
+另一笔 100 元订单减 30 元，仍然免邮、应付 70 元。两笔订单都被标记，因为同一调用方变了。**需要复核的判断不一定错误**，当前版本不会自动推断不同输入下的语义等价性。
+
+想自己从头排查，可打开 `Demo.cmd`，进入「代码工作台」点「试试优惠券排查」。换成自己的项目，直接把目录拖到 `RepoPin.cmd` 或执行 `repopin-ui /path/to/repo`。
 
 |工作方式|入口|
 |---|---|

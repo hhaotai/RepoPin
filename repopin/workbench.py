@@ -16,7 +16,7 @@ from .project import Project
 from .search import DEFAULT, STRATEGIES
 
 STATIC = Path(__file__).with_name("static")
-ASSETS = {"app.js", "app.css", "vendor/cytoscape.min.js", "vendor/highlight.min.js"}
+ASSETS = {"vendor/cytoscape.min.js", "vendor/highlight.min.js"}
 
 
 def create_app(project, port, assistant=None):
@@ -30,7 +30,14 @@ def create_app(project, port, assistant=None):
     nonce = secrets.token_urlsafe(32)
     tasks = Tasks(project)
     host = f"127.0.0.1:{port}"
-    index = (STATIC / "index.html").read_text(encoding="utf8").replace("{{nonce}}", nonce)
+    # Deliver the shell in one response. Only optional highlighting and graph libraries
+    # depend on subsequent asset requests. Directly opening the template shows launch help.
+    def static(name):
+        return (STATIC / name).read_text(encoding="utf8")
+
+    index = (static("index.html").replace("{{nonce}}", nonce)
+             .replace("/* styles */", static("app.css") + "\n" + static("overview.css"))
+             .replace("/* application */", static("app.js") + "\n" + static("overview.js")))
 
     async def page(request):
         return HTMLResponse(index)
@@ -55,6 +62,14 @@ def create_app(project, port, assistant=None):
                             rechecked=[inspect(project, item) for item in before])
             if method == "tasks":
                 return tasks.list()
+            if method == "watch":
+                preview = body.get("preview") is True
+                result = tasks.watch(body["claim"], body["locations"], body.get("title", ""),
+                                     preview=preview, expected=body.get("indexed") or "")
+                return dict(result, generation=project.generation)
+            if method == "impact":
+                result = tasks.impact(offset=body.get("offset", 0), include_context=True)
+                return dict(result, index=dict(project.summary(), ai=assistant.description() if assistant else None))
             if method == "resume":
                 result = tasks.resume(body["task_id"], body.get("revision", 0))
                 return dict(result, index=dict(project.summary(), ai=assistant.description() if assistant else None))
@@ -128,6 +143,7 @@ def create_app(project, port, assistant=None):
             "X-Content-Type-Options": "nosniff",
             "Referrer-Policy": "no-referrer",
             "Content-Security-Policy": "default-src 'self'; object-src 'none'; frame-ancestors 'none'; "
+                                       f"script-src 'self' 'nonce-{nonce}'; "
                                        "base-uri 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:",
         })
         return response
