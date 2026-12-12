@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline'">
+<title>RepoPin · 代码定位</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f1;color:#1a302d;font:15px/1.6 'Segoe UI','Microsoft Yahei',sans-serif}main,header>div{max-width:1220px;margin:auto;padding:0 32px}
+header{border-bottom:1px solid #d9dfda;background:white}header>div,.flex,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header>div{height:72px;justify-content:start}header b{font-size:23px;letter-spacing:-1px}header small{margin-left:auto;color:#147966}
+svg{vertical-align:middle}#repo,.mono,pre,code,.label{font-family:Consolas,monospace}#repo{color:#62756f;border-left:1px solid #d1dbd7;padding-left:18px;overflow-wrap:anywhere}
+main{padding-bottom:35px}.intro{padding:28px 0 24px}h1{margin:5px 0 9px;font-size:clamp(22px,3vw,30px);line-height:1.36;letter-spacing:-.8px;overflow-wrap:anywhere}
+.label{font-weight:bold;font-size:12px;color:#107662;letter-spacing:1.6px}#detail{white-space:pre-wrap;color:#576d67;max-height:114px;overflow:auto;overflow-wrap:anywhere;font-size:14px}
+.bar{border-top:1px solid #d6dcd7;padding:17px 0}h2{font-size:17px;margin:0}small{font-size:13px;color:#6a7e78;font-weight:400}
+button{cursor:pointer;background:none;border:0;color:inherit;font:inherit;border-radius:7px;padding:8px 14px;font-size:14px;font-weight:600}button:disabled{opacity:.45;cursor:default}button:hover:not(:disabled){filter:brightness(.94)}
+.tabs{display:flex;padding:3px;border-radius:9px;background:#e3e8e3;color:#60766f}.tabs button{padding:5px 14px}.tabs .on{background:white;box-shadow:0 1px 4px #18353014;color:#145545}
+.grid{display:grid;grid-template-columns:minmax(270px,32%) minmax(0,1fr);gap:16px}#list,.panel{border-radius:14px;overflow:hidden;min-height:362px}
+#list{background:white;border:1px solid #d9dfda;padding:6px}.row{display:flex;padding:4px 9px;align-items:center;border:1px solid transparent;border-radius:9px;margin:2px 0;gap:6px}
+.row:hover{background:#f4f7f4}.row.active{background:#e5f5ef;border-color:#90ccb9}input{accent-color:#087c61;width:17px;height:17px;flex-shrink:0;cursor:pointer}
+.row button{text-align:left;min-width:0;width:100%;font-weight:500;padding:9px 6px}.path{overflow-wrap:anywhere;font-weight:bold;font:600 15px Consolas,monospace}.row small{display:block;margin-top:5px;overflow-wrap:anywhere;font-size:12px}
+.panel{background:#142b29;color:#f1f5ee;display:flex;flex-direction:column}.file{padding:15px 20px;background:#203b37;overflow-wrap:anywhere}.file small{color:#b8d8cd}
+pre{padding:16px 0;overflow:auto;line-height:1.85;font-size:14px;margin:0;flex:1;max-height:415px}.line{min-width:100%;display:block;width:max-content;padding-right:20px}.line i{display:inline-block;width:52px;text-align:right;margin-right:22px;color:#83a59a;user-select:none;font-style:normal}.focus{background:#3e4a34;box-shadow:inset 3px 0 #ffcb74}.hit{color:#96f0d2;font-weight:bold}
+#why{padding:14px 20px;border-top:1px solid #35524b;color:#c2dfd4;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+footer{padding:18px 21px;margin-top:17px;background:white;border-radius:14px;border:1px solid #d9dfda}progress{display:block;height:6px;accent-color:#118067;margin-top:7px;width:min(340px,60vw)}
+.primary{background:#087b62;color:white;padding:11px 20px}.secondary{border:1px solid #d5dfd9;padding:10px 18px}
+.note{color:#64756e;font-size:12px;margin-top:13px}.empty{padding:22px}#status{font-size:13px;color:#126b54}
+@media(max-width:750px){main,header>div{padding-left:16px;padding-right:16px}.grid{grid-template-columns:1fr}#list{min-height:0;max-height:244px;overflow:auto}header small{display:none}pre{font-size:12px}.line i{width:29px;margin-right:13px}footer{padding:14px}.bar{gap:8px}.intro{padding:20px 0}}
+</style>
+<header><div><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#087b62"/><path d="M12 8 5 16l7 8m8-16 7 8-7 8" stroke="white" stroke-width="2.5" fill="none"/><circle cx="16" cy="16" r="3.6" fill="#c6f685"/></svg><b>RepoPin</b><span id="repo"></span><small>●　离线报告</small></div></header>
+<main>
+<section class="intro"><div class="label" id="label"></div><h1 id="title"></h1><div id="detail"></div></section>
+<div class="flex bar"><h2>候选文件　<small id="summary"></small></h2><div class="tabs"><button id="score">结构增强</button><button id="bm25">BM25 基线</button></div></div>
+<div class="grid"><div id="list"></div><section class="panel"><div class="flex file"><strong id="file" class="mono"></strong><small id="range"></small></div><pre id="code"></pre><div id="why"></div></section></div>
+<footer><div><strong id="usage"></strong><progress id="meter"></progress></div><div class="flex"><span role="status" id="status"></span><button class="secondary" id="save">下载 .md</button><button class="primary" id="copy">复制上下文　↗</button></div></footer>
+<div class="note">勾选文件以调整导出内容，点击文件名查看代码。排名分仅在当前策略内可比。导出只含路径、行号与代码片段，分享前请检查敏感信息。</div>
+</main>
+<script>
+const data={"repo": "shop", "query": "结账时使用大额优惠券，支付金额变成负数\n订单金额 19 元，使用 30 元抵扣券，checkout 调用 apply_coupon 后支付失败。\nFile \"payments.py\", line 4, in charge\nValueError: negative payable amount", "extra": "", "count": 6, "budget": 6000, "score": [{"path": "payments.py", "bm25": 11.094439386328725, "prior": 11.094439386328725, "local": 70.40431663602311, "score": 70.40431663602311, "hits": ["error", "negative", "payable", "payments", "valueerror", "amount"], "symbols": ["charge"], "frame": 4, "explicit": true, "via": null, "rank": 1, "value": 70.4, "start": 1, "end": 5, "code": "class Gateway:\n    def charge(self, amount):\n        if amount \u003c 0:\n            raise ValueError(\"negative payable amount\")\n        return {\"amount\": amount, \"state\": \"paid\"}", "markdown": "### payments.py · L1–5\n~~~python\nclass Gateway:\n    def charge(self, amount):\n        if amount \u003c 0:\n            raise ValueError(\"negative payable amount\")\n        return {\"amount\": amount, \"state\": \"paid\"}\n~~~\n\n"}, {"path": "checkout.py", "bm25": 7.1400908688763085, "prior": 7.1400908688763085, "local": 21.004096237400653, "score": 21.004096237400653, "hits": ["checkout", "coupon", "apply", "apply_coupon", "charge"], "symbols": ["checkout"], "frame": null, "explicit": false, "via": null, "rank": 2, "value": 21.0, "start": 1, "end": 9, "code": "from pricing import apply_coupon, shipping, subtotal\n\n\ndef checkout(items, coupon, gateway):\n    total = subtotal(items)\n    delivery = shipping(total)\n    if coupon:\n        total = apply_coupon(total, coupon)\n    return gateway.charge(total + delivery)", "markdown": "### checkout.py · L1–9\n~~~python\nfrom pricing import apply_coupon, shipping, subtotal\n\n\ndef checkout(items, coupon, gateway):\n    total = subtotal(items)\n    delivery = shipping(total)\n    if coupon:\n        total = apply_coupon(total, coupon)\n    return gateway.charge(total + delivery)\n~~~\n\n"}, {"path": "pricing.py", "bm25": 6.03470883491617, "prior": 6.03470883491617, "local": 11.182805920821961, "score": 15.803707093050104, "hits": ["coupon", "value", "amount", "apply", "apply_coupon"], "symbols": ["apply_coupon"], "frame": null, "explicit": false, "via": "checkout.py", "rank": 3, "value": 15.8, "start": 1, "end": 12, "code": "def subtotal(items):\n    return sum(product.price * quantity for product, quantity in items)\n\n\ndef apply_coupon(amount, coupon):\n    if coupon.kind == \"fixed\":\n        return amount - coupon.value\n    return round(amount * (1 - coupon.value / 100), 2)\n\n\ndef shipping(amount):\n    return 0 if amount >= 99 else 8", "markdown": "### pricing.py · L1–12\n~~~python\ndef subtotal(items):\n    return sum(product.price * quantity for product, quantity in items)\n\n\ndef apply_coupon(amount, coupon):\n    if coupon.kind == \"fixed\":\n        return amount - coupon.value\n    return round(amount * (1 - coupon.value / 100), 2)\n\n\ndef shipping(amount):\n    return 0 if amount >= 99 else 8\n~~~\n\n"}, {"path": "receipts.py", "bm25": 0.7845207769320286, "prior": 0.7845207769320286, "local": 0.7845207769320286, "score": 0.7845207769320286, "hits": ["amount"], "symbols": [], "frame": null, "explicit": false, "via": null, "rank": 4, "value": 0.78, "start": 1, "end": 2, "code": "def format_receipt(order):\n    return f\"Order {order.id} | Total {order.amount:.2f}\"", "markdown": "### receipts.py · L1–2\n~~~python\ndef format_receipt(order):\n    return f\"Order {order.id} | Total {order.amount:.2f}\"\n~~~\n\n"}], "bm25": [{"path": "payments.py", "bm25": 11.094439386328725, "prior": 11.094439386328725, "local": 70.40431663602311, "score": 70.40431663602311, "hits": ["error", "negative", "payable", "payments", "valueerror", "amount"], "symbols": ["charge"], "frame": 4, "explicit": true, "via": null, "rank": 1, "value": 11.09, "start": 1, "end": 5, "code": "class Gateway:\n    def charge(self, amount):\n        if amount \u003c 0:\n            raise ValueError(\"negative payable amount\")\n        return {\"amount\": amount, \"state\": \"paid\"}", "markdown": "### payments.py · L1–5\n~~~python\nclass Gateway:\n    def charge(self, amount):\n        if amount \u003c 0:\n            raise ValueError(\"negative payable amount\")\n        return {\"amount\": amount, \"state\": \"paid\"}\n~~~\n\n"}, {"path": "checkout.py", "bm25": 7.1400908688763085, "prior": 7.1400908688763085, "local": 21.004096237400653, "score": 21.004096237400653, "hits": ["checkout", "coupon", "apply", "apply_coupon", "charge"], "symbols": ["checkout"], "frame": null, "explicit": false, "via": null, "rank": 2, "value": 7.14, "start": 1, "end": 9, "code": "from pricing import apply_coupon, shipping, subtotal\n\n\ndef checkout(items, coupon, gateway):\n    total = subtotal(items)\n    delivery = shipping(total)\n    if coupon:\n        total = apply_coupon(total, coupon)\n    return gateway.charge(total + delivery)", "markdown": "### checkout.py · L1–9\n~~~python\nfrom pricing import apply_coupon, shipping, subtotal\n\n\ndef checkout(items, coupon, gateway):\n    total = subtotal(items)\n    delivery = shipping(total)\n    if coupon:\n        total = apply_coupon(total, coupon)\n    return gateway.charge(total + delivery)\n~~~\n\n"}, {"path": "pricing.py", "bm25": 6.03470883491617, "prior": 6.03470883491617, "local": 11.182805920821961, "score": 15.803707093050104, "hits": ["coupon", "value", "amount", "apply", "apply_coupon"], "symbols": ["apply_coupon"], "frame": null, "explicit": false, "via": "checkout.py", "rank": 3, "value": 6.03, "start": 1, "end": 12, "code": "def subtotal(items):\n    return sum(product.price * quantity for product, quantity in items)\n\n\ndef apply_coupon(amount, coupon):\n    if coupon.kind == \"fixed\":\n        return amount - coupon.value\n    return round(amount * (1 - coupon.value / 100), 2)\n\n\ndef shipping(amount):\n    return 0 if amount >= 99 else 8", "markdown": "### pricing.py · L1–12\n~~~python\ndef subtotal(items):\n    return sum(product.price * quantity for product, quantity in items)\n\n\ndef apply_coupon(amount, coupon):\n    if coupon.kind == \"fixed\":\n        return amount - coupon.value\n    return round(amount * (1 - coupon.value / 100), 2)\n\n\ndef shipping(amount):\n    return 0 if amount >= 99 else 8\n~~~\n\n"}, {"path": "receipts.py", "bm25": 0.7845207769320286, "prior": 0.7845207769320286, "local": 0.7845207769320286, "score": 0.7845207769320286, "hits": ["amount"], "symbols": [], "frame": null, "explicit": false, "via": null, "rank": 4, "value": 0.78, "start": 1, "end": 2, "code": "def format_receipt(order):\n    return f\"Order {order.id} | Total {order.amount:.2f}\"", "markdown": "### receipts.py · L1–2\n~~~python\ndef format_receipt(order):\n    return f\"Order {order.id} | Total {order.amount:.2f}\"\n~~~\n\n"}]};
+const $=id=>document.getElementById(id);
+function el(tag,txt,cls=''){const x=document.createElement(tag);x.textContent=txt;x.className=cls;return x}
+$('repo').textContent=data.repo;
+$('label').textContent='ISSUE  /  '+data.count+' PYTHON FILES';
+const [head,...tail]=data.query.split('\n');
+$('title').textContent=head.slice(0,100);
+$('detail').textContent=[head.slice(100),...tail,data.extra?'模型扩展词 · '+data.extra:''].filter(Boolean).join('\n');
+let mode,chosen=new Set(),md='';
+function update(){
+ const selected=data[mode].filter(r=>chosen.has(r.path));
+ md=selected.map(r=>r.markdown).join('');
+ $('usage').textContent='已选 '+selected.length+' 个片段　'+[...md].length+' / '+data.budget+' 字符';
+ $('meter').max=data.budget;$('meter').value=[...md].length;
+ $('copy').disabled=$('save').disabled=!md;$('status').textContent='';
+}
+function show(r){
+ document.querySelectorAll('.row').forEach(x=>x.classList.toggle('active',Number(x.dataset.rank)===r.rank));
+ $('file').textContent=r.path;$('range').textContent=r.start?'L'+r.start+' – '+r.end:'无可用片段';
+ const code=$('code');code.replaceChildren();
+ if(!r.markdown)code.append(el('div','预算不足，请提高字符上限或减少候选数。','empty'));
+ else r.code.split('\n').forEach((line,i)=>{
+ const n=r.start+i, s=el('span','','line'+(n===r.frame?' focus':''));
+ s.append(el('i',n));
+ for(const word of line.split(/([a-zA-Z_0-9]+)/))s.append(el('span',word,r.hits.includes(word.toLowerCase())?'hit':''));
+ code.append(s);
+ });
+ code.scrollTop=0;code.scrollLeft=0;
+ const why=mode==='score'?[r.frame?'报错栈指向 L'+r.frame:r.explicit?'问题中提到文件名':'',r.symbols.length?'定义 '+r.symbols.join(', '):'',r.via?'由 '+r.via+' 导入':'']:[];
+ why.push(r.hits.length?'词项 '+r.hits.join(' · '):'');
+ $('why').textContent=why.filter(Boolean).join('　/　')||'相关路径或依赖';
+}
+function switchTo(next){
+ mode=next;chosen.clear();
+ for(const key of ['score','bm25']){$(key).classList.toggle('on',mode===key);$(key).setAttribute('aria-pressed',mode===key)}
+ const rows=data[mode];$('summary').textContent=rows.length+' 个匹配';
+ $('list').replaceChildren();
+ for(const r of rows){
+ const row=el('div','','row');row.dataset.rank=r.rank;
+ const check=document.createElement('input');check.type='checkbox';check.checked=!!r.markdown;check.disabled=!r.markdown;check.setAttribute('aria-label','导出 '+r.path);
+ if(r.markdown)chosen.add(r.path);
+ check.onchange=()=>{if(check.checked)chosen.add(r.path);else chosen.delete(r.path);update()};
+ const btn=el('button','');btn.append(el('div',r.rank+'. '+r.path,'path'),el('small','得分 '+r.value+'　·　'+(r.start?'L'+r.start+'–'+r.end:'未截取')));
+ btn.onclick=()=>show(r);row.append(check,btn);$('list').append(row);
+ }
+ if(rows.length)show(rows[0]);else{
+ $('list').append(el('div','无匹配。请尝试函数名、文件名或报错栈。','empty'));
+ for(const id of ['file','range','code','why'])$(id).textContent='';
+ }
+ update();
+}
+$('score').onclick=()=>switchTo('score');$('bm25').onclick=()=>switchTo('bm25');
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(md);$('status').textContent='已复制 Markdown'}catch{$('status').textContent='浏览器限制复制，请下载文件'}};
+$('save').onclick=()=>{const a=el('a','');a.download='context.md';a.href=URL.createObjectURL(new Blob([md],{type:'text/markdown'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+switchTo('score');
+</script></html>

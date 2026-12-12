@@ -1,0 +1,2255 @@
+[
+  {
+    "task": "mwaskom__seaborn-3069",
+    "commit": "54cab15bdacfaa05a88fbc5502a5b322d99f148e",
+    "gold": [
+      "seaborn/_core/plot.py"
+    ],
+    "candidates": 142,
+    "bm25": {
+      "first": 3,
+      "span": false,
+      "chars": 5968,
+      "files": [
+        "seaborn/_oldcore.py",
+        "seaborn/categorical.py",
+        "seaborn/_core/plot.py",
+        "seaborn/distributions.py",
+        "seaborn/axisgrid.py"
+      ]
+    },
+    "prior": {
+      "first": 3,
+      "span": false,
+      "chars": 5968,
+      "files": [
+        "seaborn/_oldcore.py",
+        "seaborn/categorical.py",
+        "seaborn/_core/plot.py",
+        "seaborn/distributions.py",
+        "seaborn/axisgrid.py"
+      ]
+    },
+    "local": {
+      "first": 1,
+      "span": false,
+      "chars": 5961,
+      "files": [
+        "seaborn/_core/plot.py",
+        "seaborn/categorical.py",
+        "seaborn/_core/scales.py",
+        "seaborn/_oldcore.py",
+        "seaborn/distributions.py"
+      ]
+    },
+    "score": {
+      "first": 1,
+      "span": false,
+      "chars": 5955,
+      "files": [
+        "seaborn/_core/plot.py",
+        "seaborn/_core/scales.py",
+        "seaborn/_oldcore.py",
+        "seaborn/categorical.py",
+        "seaborn/axisgrid.py"
+      ]
+    }
+  },
+  {
+    "task": "mwaskom__seaborn-3187",
+    "commit": "22cdfb0c93f8ec78492d87edb810f10cb7f57a31",
+    "gold": [
+      "seaborn/_core/scales.py",
+      "seaborn/utils.py"
+    ],
+    "candidates": 144,
+    "bm25": {
+      "first": 1,
+      "span": true,
+      "chars": 5878,
+      "files": [
+        "seaborn/utils.py",
+        "doc/sphinxext/tutorial_builder.py",
+        "seaborn/_core/plot.py",
+        "seaborn/categorical.py",
+        "seaborn/distributions.py"
+      ]
+    },
+    "prior": {
+      "first": 1,
+      "span": true,
+      "chars": 5878,
+      "files": [
+        "seaborn/utils.py",
+        "doc/sphinxext/tutorial_builder.py",
+        "seaborn/_core/plot.py",
+        "seaborn/categorical.py",
+        "seaborn/distributions.py"
+      ]
+    },
+    "local": {
+      "first": 1,
+      "span": true,
+      "chars": 5960,
+      "files": [
+        "seaborn/_core/scales.py",
+        "seaborn/utils.py",
+        "seaborn/_core/plot.py",
+        "seaborn/_core/properties.py",
+        "doc/sphinxext/tutorial_builder.py"
+      ]
+    },
+    "score": {
+      "first": 1,
+      "span": true,
+      "chars": 5943,
+      "files": [
+        "seaborn/_core/scales.py",
+        "seaborn/utils.py",
+        "seaborn/_core/properties.py",
+        "seaborn/_core/plot.py",
+        "seaborn/axisgrid.py"
+      ]
+    }
+  },
+  {
+    "task": "pallets__flask-5014",
+    "commit": "7ee9ceb71e868944a46e1ff00b506772a53a4f1d",
+    "gold": [
+      "src/flask/blueprints.py"
+    ],
+    "candidates": 77,
+    "bm25": {
+      "first": null,
+      "span": false,
+      "chars": 5957,
+      "files": [
+        "src/flask/app.py",
+        "src/flask/scaffold.py",
+        "src/flask/debughelpers.py",
+        "src/flask/wrappers.py",
+        "src/flask/helpers.py"
+      ]
+    },
+    "prior": {
+      "first": null,
+      "span": false,
+      "chars": 5957,
+      "files": [
+        "src/flask/app.py",
+        "src/flask/scaffold.py",
+        "src/flask/debughelpers.py",
+        "src/flask/wrappers.py",
+        "src/flask/helpers.py"
+      ]
+    },
+    "local": {
+      "first": 2,
+      "span": false,
+      "chars": 5899,
+      "files": [
+        "src/flask/wrappers.py",
+        "src/flask/blueprints.py",
+        "src/flask/app.py",
+        "src/flask/scaffold.py",
+        "src/flask/debughelpers.py"
+      ]
+    },
+    "score": {
+      "first": 2,
+      "span": false,
+      "chars": 5960,
+      "files": [
+        "src/flask/wrappers.py",
+        "src/flask/blueprints.py",
+        "src/flask/scaffold.py",
+        "src/flask/debughelpers.py",
+        "src/flask/app.py"
+      ]
+    }
+  },
+  {
+    "task": "psf__requests-1142",
+    "commit": "22623bd8c265b78b161542663ee980738441c307",
+    "gold": [
+      "requests/models.py"
+    ],
+    "candidates": 69,
+    "bm25": {
+      "first": 1,
+      "span": true,
+      "chars": 5948,
+      "files": [
+        "requests/models.py",
+        "requests/adapters.py",
+        "requests/packages/urllib3/request.py",
+        "requests/utils.py",
+        "test_requests.py"
+      ]
+    },
+    "prior": {
+      "first": 1,
+      "span": true,
+      "chars": 5762,
+      "files": [
+        "requests/models.py",
+        "requests/adapters.py",
+        "requests/utils.py",
+        "requests/auth.py",
+        "requests/cookies.py"
+      ]
+    },
+    "local": {
+      "first": 1,
+      "span": true,
+      "chars": 5913,
+      "files": [
+        "requests/models.py",
+        "requests/adapters.py",
+        "requests/sessions.py",
+        "requests/structures.py",
+        "requests/api.py"
+      ]
+    },
+    "score": {
+      "first": 1,
+      "span": true,
+      "chars": 5682,
+      "files": [
+        "requests/models.py",
+        "requests/adapters.py",
+        "requests/sessions.py",
+        "requests/structures.py",
+        "requests/utils.py"
+      ]
+    }
+  },
+  {
+    "task": "psf__requests-1724",
+    "commit": "1ba83c47ce7b177efe90d5f51f7760680f72eda0",
+    "gold": [
+      "requests/sessions.py"
+    ],
+    "candidates": 74,
+    "bm25": {
+      "first": 4,
+      "span": true,
+      "chars": 5953,
+      "files": [
+        "test_requests.py",
+        "requests/adapters.py",
+        "requests/packages/urllib3/connectionpool.py",
+        "requests/sessions.py",
+        "requests/models.py"
+      ]
+    },
+    "prior": {
+      "first": 4,
+      "span": true,
+      "chars": 5953,
+      "files": [
+        "test_requests.py",
+        "requests/adapters.py",
+        "requests/packages/urllib3/connectionpool.py",
+        "requests/sessions.py",
+        "requests/models.py"
+      ]
+    },
+    "local": {
+      "first": 3,
+      "span": true,
+      "chars": 5945,
+      "files": [
+        "test_requests.py",
+        "requests/packages/urllib3/connectionpool.py",
+        "requests/sessions.py",
+        "requests/adapters.py",
+        "requests/api.py"
+      ]
+    },
+    "score": {
+      "first": 3,
+      "span": true,
+      "chars": 5945,
+      "files": [
+        "test_requests.py",
+        "requests/packages/urllib3/connectionpool.py",
+        "requests/sessions.py",
+        "requests/adapters.py",
+        "requests/api.py"
+      ]
+    }
+  },
+  {
+    "task": "psf__requests-1766",
+    "commit": "847735553aeda6e6633f2b32e14ba14ba86887a4",
+    "gold": [
+      "requests/auth.py"
+    ],
+    "candidates": 75,
+    "bm25": {
+      "first": 5,
+      "span": true,
+      "chars": 5964,
+      "files": [
+        "requests/utils.py",
+        "requests/packages/urllib3/util.py",
+        "test_requests.py",
+        "requests/sessions.py",
+        "requests/auth.py"
+      ]
+    },
+    "prior": {
+      "first": 3,
+      "span": true,
+      "chars": 5693,
+      "files": [
+        "requests/utils.py",
+        "requests/sessions.py",
+        "requests/auth.py",
+        "requests/models.py",
+        "requests/packages/urllib3/util.py"
+      ]
+    },
+    "local": {
+      "first": 3,
+      "span": true,
+      "chars": 5919,
+      "files": [
+        "requests/sessions.py",
+        "requests/utils.py",
+        "requests/auth.py",
+        "requests/api.py",
+        "requests/cookies.py"
+      ]
+    },
+    "score": {
+      "first": 3,
+      "span": true,
+      "chars": 5970,
+      "files": [
+        "requests/sessions.py",
+        "requests/utils.py",
+        "requests/auth.py",
+        "requests/cookies.py",
+        "requests/api.py"
+      ]
+    }
+  },
+  {
+    "task": "psf__requests-1921",
+    "commit": "3c88e520da24ae6f736929a750876e7654accc3d",
+    "gold": [
+      "requests/sessions.py"
+    ],
+    "candidates": 75,
+    "bm25": {
+      "first": 1,
+      "span": false,
+      "chars": 5952,
+      "files": [
+        "requests/sessions.py",
+        "requests/models.py",
+        "test_requests.py",
+        "requests/adapters.py",
+        "requests/packages/urllib3/util.py"
+      ]
+    },
+    "prior": {
+      "first": 1,
+      "span": false,
+      "chars": 5884,
+      "files": [
+        "requests/sessions.py",
+        "requests/models.py",
+        "requests/adapters.py",
+        "requests/cookies.py",
+        "requests/utils.py"
+      ]
+    },
+    "local": {
+      "first": 1,
+      "span": false,
+      "chars": 5891,
+      "files": [
+        "requests/sessions.py",
+        "requests/adapters.py",
+        "requests/models.py",
+        "requests/cookies.py",
+        "requests/utils.py"
+      ]
+    },
+    "score": {
+      "first": 1,
+      "span": false,
+      "chars": 5891,
+      "files": [
+        "requests/sessions.py",
+        "requests/adapters.py",
+        "requests/models.py",
+        "requests/cookies.py",
+        "requests/utils.py"
+      ]
+    }
+  },
+  {
+    "task": "psf__requests-2317",
+    "commit": "091991be0da19de9108dbe5e3752917fea3d7fdc",
+    "gold": [
+      "requests/sessions.py"
+    ],
+    "candidates": 82,
+    "bm25": {
+      "first": null,
+      "span": false,
+      "chars": 5745,
+      "files": [
+        "requests/utils.py",
+        "requests/models.py",
+        "requests/packages/chardet/hebrewprober.py",
+        "test_requests.py",
+        "requests/packages/urllib3/packages/six.py"
+      ]
+    },
+    "prior": {
+      "first": 3,
+      "span": true,
+      "chars": 5963,
+      "files": [
+        "requests/utils.py",
+        "requests/models.py",
+        "requests/sessions.py",
+        "requests/cookies.py",
+        "requests/adapters.py"
+      ]
+    },
+    "local": {
+      "first": 1,
+      "span": true,
+      "chars": 5966,
+      "files": [
+        "requests/sessions.py",
+        "requests/utils.py",
+        "requests/models.py",
+        "requests/cookies.py",
+        "requests/adapters.py"
+      ]
+    },
+    "score": {
+      "first": 1,
+      "span": true,
+      "chars": 5966,
+      "files": [
+        "requests/sessions.py",
+        "requests/utils.py",
+        "requests/models.py",
+        "requests/cookies.py",
+        "requests/adapters.py"
+      ]
+    }
+  },
+  {
+    "task": "psf__requests-2931",
+    "commit": "5f7a3a74aab1625c2bb65f643197ee885e3da576",
+    "gold": [
+      "requests/models.py"
+    ],
+    "candidates": 83,
+    "bm25": {
+      "first": 2,
+      "span": true,
+      "chars": 5641,
+      "files": [
+        "test_requests.py",
+        "requests/models.py",
+        "requests/utils.py",
+        "requests/sessions.py",
+        "requests/__init__.py"
+      ]
+    },
+    "prior": {
+      "first": 1,
+      "span": true,
+      "chars": 5525,
+      "files": [
+        "requests/models.py",
+        "requests/utils.py",
+        "requests/sessions.py",
+        "requests/__init__.py",
+        "requests/auth.py"
+      ]
+    },
+    "local": {
+      "first": 3,
+      "span": true,
+      "chars": 5961,
+      "files": [
+        "requests/sessions.py",
+        "requests/utils.py",
+        "requests/models.py",
+        "requests/api.py",
+        "test_requests.py"
+      ]
+    },
+    "score": {
+      "first": 3,
+      "span": true,
+      "chars": 5961,
+      "files": [
+        "requests/sessions.py",
+        "requests/utils.py",
+        "requests/models.py",
+        "requests/api.py",
+        "test_requests.py"
+      ]
+    }
+  },
+  {
+    "task": "psf__requests-5414",
+    "commit": "39d0fdd9096f7dceccbc8f82e1eda7dd64717a8e",
+    "gold": [
+      "requests/models.py"
+    ],
+    "candidates": 34,
+    "bm25": {
+      "first": 2,
+      "span": true,
+      "chars": 5965,
+      "files": [
+        "requests/help.py",
+        "requests/models.py",
+        "tests/test_requests.py",
+        "requests/utils.py",
+        "tests/test_utils.py"
+      ]
+    },
+    "prior": {
+      "first": 2,
+      "span": true,
+      "chars": 5950,
+      "files": [
+        "requests/help.py",
+        "requests/models.py",
+        "requests/utils.py",
+        "setup.py",
+        "requests/__init__.py"
+      ]
+    },
+    "local": {
+      "first": 1,
+      "span": true,
+      "chars": 5969,
+      "files": [
+        "requests/models.py",
+        "requests/help.py",
+        "requests/utils.py",
+        "requests/exceptions.py",
+        "setup.py"
+      ]
+    },
+    "score": {
+      "first": 1,
+      "span": true,
+      "chars": 5936,
+      "files": [
+        "requests/models.py",
+        "requests/help.py",
+        "requests/utils.py",
+        "requests/exceptions.py",
+        "requests/cookies.py"
+      ]
+    }
+  },
+  {
+    "task": "psf__requests-6028",
+    "commit": "0192aac24123735b3eaf9b08df46429bb770c283",
+    "gold": [
+      "requests/utils.py"
+    ],
+    "candidates": 34,
+    "bm25": {
+      "first": 4,
+      "span": false,
+      "chars": 5971,
+      "files": [
+        "requests/help.py",
+        "requests/__init__.py",
+        "tests/test_requests.py",
+        "requests/utils.py",
+        "requests/models.py"
+      ]
+    },
+    "prior": {
+      "first": 3,
+      "span": false,
+      "chars": 5720,
+      "files": [
+        "requests/help.py",
+        "requests/__init__.py",
+        "requests/utils.py",
+        "requests/models.py",
+        "setup.py"
+      ]
+    },
+    "local": {
+      "first": 4,
+      "span": false,
+      "chars": 5724,
+      "files": [
+        "requests/help.py",
+        "requests/__init__.py",
+        "requests/models.py",
+        "requests/utils.py",
+        "setup.py"
+      ]
+    },
+    "score": {
+      "first": 4,
+      "span": false,
+      "chars": 5946,
+      "files": [
+        "requests/help.py",
+        "requests/__init__.py",
+        "requests/models.py",
+        "requests/utils.py",
+        "requests/sessions.py"
+      ]
+    }
+  },
+  {
+    "task": "pylint-dev__pylint-4551",
+    "commit": "99589b08de8c5a2c6cc61e13a37420a868c80599",
+    "gold": [
+      "pylint/pyreverse/diagrams.py",
+      "pylint/pyreverse/inspector.py",
+      "pylint/pyreverse/utils.py",
+      "pylint/pyreverse/writer.py"
+    ],
+    "candidates": 781,
+    "bm25": {
+      "first": null,
+      "span": false,
+      "chars": 5953,
+      "files": [
+        "pylint/pyreverse/main.py",
+        "tests/test_self.py",
+        "pylint/lint/run.py",
+        "pylint/lint/pylinter.py",
+        "pylint/checkers/base.py"
+      ]
+    },
+    "prior": {
+      "first": null,
+      "span": false,
+      "chars": 5972,
+      "files": [
+        "pylint/pyreverse/main.py",
+        "pylint/lint/run.py",
+        "pylint/lint/pylinter.py",
+        "pylint/checkers/base.py",
+        "pylint/checkers/classes.py"
+      ]
+    },
+    "local": {
+      "first": 3,
+      "span": false,
+      "chars": 5955,
+      "files": [
+        "pylint/pyreverse/main.py",
+        "pylint/pyreverse/diadefslib.py",
+        "pylint/pyreverse/diagrams.py",
+        "pylint/checkers/classes.py",
+        "script/fix_documentation.py"
+      ]
+    },
+    "score": {
+      "first": 3,
+      "span": true,
+      "chars": 5961,
+      "files": [
+        "pylint/pyreverse/diadefslib.py",
+        "pylint/pyreverse/main.py",
+        "pylint/pyreverse/diagrams.py",
+        "pylint/pyreverse/inspector.py",
+        "pylint/pyreverse/utils.py"
+      ]
+    }
+  },
+  {
+    "task": "pylint-dev__pylint-4604",
+    "commit": "1e55ae64624d28c5fe8b63ad7979880ee2e6ef3f",
+    "gold": [
+      "pylint/checkers/variables.py",
+      "pylint/constants.py"
+    ],
+    "candidates": 784,
+    "bm25": {
+      "first": 4,
+      "span": false,
+      "chars": 5970,
+      "files": [
+        "tests/test_self.py",
+        "pylint/lint/pylinter.py",
+        "tests/unittest_reporting.py",
+        "pylint/checkers/variables.py",
+        "pylint/checkers/base.py"
+      ]
+    },
+    "prior": {
+      "first": 2,
+      "span": false,
+      "chars": 5973,
+      "files": [
+        "pylint/lint/pylinter.py",
+        "pylint/checkers/variables.py",
+        "pylint/checkers/base.py",
+        "pylint/extensions/typing.py",
+        "pylint/checkers/classes.py"
+      ]
+    },
+    "local": {
+      "first": 4,
+      "span": false,
+      "chars": 5971,
+      "files": [
+        "pylint/utils/utils.py",
+        "pylint/lint/pylinter.py",
+        "pylint/checkers/format.py",
+        "pylint/checkers/variables.py",
+        "pylint/checkers/base.py"
+      ]
+    },
+    "score": {
+      "first": 5,
+      "span": false,
+      "chars": 5958,
+      "files": [
+        "pylint/utils/utils.py",
+        "pylint/lint/pylinter.py",
+        "pylint/extensions/typing.py",
+        "pylint/checkers/format.py",
+        "pylint/checkers/variables.py"
+      ]
+    }
+  },
+  {
+    "task": "pylint-dev__pylint-4661",
+    "commit": "1d1619ef913b99b06647d2030bddff4800abdf63",
+    "gold": [
+      "pylint/config/__init__.py"
+    ],
+    "candidates": 801,
+    "bm25": {
+      "first": 1,
+      "span": true,
+      "chars": 5871,
+      "files": [
+        "pylint/config/__init__.py",
+        "tests/lint/unittest_lint.py",
+        "doc/conf.py",
+        "pylint/pyreverse/main.py",
+        "pylint/config/find_default_config_files.py"
+      ]
+    },
+    "prior": {
+      "first": 1,
+      "span": true,
+      "chars": 5956,
+      "files": [
+        "pylint/config/__init__.py",
+        "doc/conf.py",
+        "pylint/pyreverse/main.py",
+        "pylint/config/find_default_config_files.py",
+        "pylint/lint/pylinter.py"
+      ]
+    },
+    "local": {
+      "first": 1,
+      "span": true,
+      "chars": 5960,
+      "files": [
+        "pylint/config/__init__.py",
+        "pylint/config/find_default_config_files.py",
+        "doc/conf.py",
+        "pylint/config/configuration_mixin.py",
+        "pylint/pyreverse/main.py"
+      ]
+    },
+    "score": {
+      "first": 1,
+      "span": true,
+      "chars": 5960,
+      "files": [
+        "pylint/config/__init__.py",
+        "pylint/config/find_default_config_files.py",
+        "doc/conf.py",
+        "pylint/config/configuration_mixin.py",
+        "pylint/pyreverse/main.py"
+      ]
+    }
+  },
+  {
+    "task": "pylint-dev__pylint-4970",
+    "commit": "40cc2ffd7887959157aaf469e09585ec2be7f528",
+    "gold": [
+      "pylint/checkers/similar.py"
+    ],
+    "candidates": 838,
+    "bm25": {
+      "first": 1,
+      "span": false,
+      "chars": 5470,
+      "files": [
+        "pylint/checkers/similar.py",
+        "pylint/checkers/refactoring/refactoring_checker.py",
+        "pylint/extensions/code_style.py",
+        "pylint/checkers/format.py",
+        "tests/functional/t/too/too_many_ancestors_ignored_parents.py"
+      ]
+    },
+    "prior": {
+      "first": 1,
+      "span": false,
+      "chars": 5939,
+      "files": [
+        "pylint/checkers/similar.py",
+        "pylint/checkers/refactoring/refactoring_checker.py",
+        "pylint/extensions/code_style.py",
+        "pylint/checkers/format.py",
+        "pylint/checkers/exceptions.py"
+      ]
+    },
+    "local": {
+      "first": 1,
+      "span": false,
+      "chars": 5927,
+      "files": [
+        "pylint/checkers/similar.py",
+        "pylint/extensions/code_style.py",
+        "pylint/lint/pylinter.py",
+        "pylint/checkers/refactoring/refactoring_checker.py",
+        "pylint/checkers/exceptions.py"
+      ]
+    },
+    "score": {
+      "first": 1,
+      "span": false,
+      "chars": 5927,
+      "files": [
+        "pylint/checkers/similar.py",
+        "pylint/extensions/code_style.py",
+        "pylint/lint/pylinter.py",
+        "pylint/checkers/refactoring/refactoring_checker.py",
+        "pylint/checkers/exceptions.py"
+      ]
+    }
+  },
+  {
+    "task": "pylint-dev__pylint-6386",
+    "commit": "754b487f4d892e3d4872b6fc7468a71db4e31c13",
+    "gold": [
+      "pylint/config/argument.py",
+      "pylint/config/arguments_manager.py",
+      "pylint/config/utils.py",
+      "pylint/lint/base_options.py"
+    ],
+    "candidates": 1319,
+    "bm25": {
+      "first": 1,
+      "span": true,
+      "chars": 5944,
+      "files": [
+        "pylint/config/utils.py",
+        "pylint/lint/base_options.py",
+        "pylint/config/option_manager_mixin.py",
+        "pylint/config/arguments_manager.py",
+        "tests/test_self.py"
+      ]
+    },
+    "prior": {
+      "first": 1,
+      "span": true,
+      "chars": 5959,
+      "files": [
+        "pylint/config/utils.py",
+        "pylint/lint/base_options.py",
+        "pylint/config/option_manager_mixin.py",
+        "pylint/config/arguments_manager.py",
+        "pylint/config/config_initialization.py"
+      ]
+    },
+    "local": {
+      "first": 3,
+      "span": true,
+      "chars": 5535,
+      "files": [
+        "pylint/config/option_manager_mixin.py",
+        "pylint/checkers/similar.py",
+        "pylint/config/arguments_manager.py",
+        "pylint/lint/base_options.py",
+        "pylint/config/option.py"
+      ]
+    },
+    "score": {
+      "first": 4,
+      "span": true,
+      "chars": 5595,
+      "files": [
+        "pylint/config/option_manager_mixin.py",
+        "pylint/config/option.py",
+        "pylint/checkers/similar.py",
+        "pylint/config/arguments_manager.py",
+        "pylint/lint/base_options.py"
+      ]
+    }
+  },
+  {
+    "task": "pylint-dev__pylint-6528",
+    "commit": "273a8b25620467c1e5686aa8d2a1dbb8c02c78d0",
+    "gold": [
+      "pylint/lint/expand_modules.py",
+      "pylint/lint/pylinter.py"
+    ],
+    "candidates": 1382,
+    "bm25": {
+      "first": null,
+      "span": false,
+      "chars": 5954,
+      "files": [
+        "pylint/lint/base_options.py",
+        "doc/conf.py",
+        "tests/test_self.py",
+        "pylint/pyreverse/main.py",
+        "pylint/config/argument.py"
+      ]
+    },
+    "prior": {
+      "first": 5,
+      "span": true,
+      "chars": 5926,
+      "files": [
+        "pylint/lint/base_options.py",
+        "doc/conf.py",
+        "pylint/pyreverse/main.py",
+        "pylint/config/argument.py",
+        "pylint/lint/expand_modules.py"
+      ]
+    },
+    "local": {
+      "first": null,
+      "span": false,
+      "chars": 5967,
+      "files": [
+        "pylint/lint/base_options.py",
+        "doc/conf.py",
+        "pylint/checkers/base/name_checker/checker.py",
+        "pylint/pyreverse/main.py",
+        "pylint/checkers/spelling.py"
+      ]
+    },
+    "score": {
+      "first": 3,
+      "span": false,
+      "chars": 5957,
+      "files": [
+        "pylint/lint/base_options.py",
+        "doc/conf.py",
+        "pylint/lint/pylinter.py",
+        "pylint/config/arguments_manager.py",
+        "pylint/checkers/base/name_checker/checker.py"
+      ]
+    }
+  },
+  {
+    "task": "pylint-dev__pylint-6903",
+    "commit": "ca80f03a43bc39e4cc2c67dc99817b3c9f13b8a6",
+    "gold": [
+      "pylint/lint/run.py"
+    ],
+    "candidates": 1770,
+    "bm25": {
+      "first": 1,
+      "span": true,
+      "chars": 5905,
+      "files": [
+        "pylint/lint/run.py",
+        "tests/test_check_parallel.py",
+        "pylint/lint/parallel.py",
+        "tests/test_self.py",
+        "pylint/testutils/configuration_test.py"
+      ]
+    },
+    "prior": {
+      "first": 1,
+      "span": true,
+      "chars": 5964,
+      "files": [
+        "pylint/lint/run.py",
+        "pylint/lint/parallel.py",
+        "pylint/epylint.py",
+        "pylint/testutils/_primer/primer.py",
+        "pylint/lint/pylinter.py"
+      ]
+    },
+    "local": {
+      "first": 1,
+      "span": true,
+      "chars": 5972,
+      "files": [
+        "pylint/lint/run.py",
+        "pylint/lint/parallel.py",
+        "pylint/lint/pylinter.py",
+        "pylint/epylint.py",
+        "pylint/testutils/_primer/primer.py"
+      ]
+    },
+    "score": {
+      "first": 1,
+      "span": true,
+      "chars": 5467,
+      "files": [
+        "pylint/lint/run.py",
+        "pylint/lint/parallel.py",
+        "pylint/lint/pylinter.py",
+        "pylint/epylint.py",
+        "pylint/lint/base_options.py"
+      ]
+    }
+  },
+  {
+    "task": "pylint-dev__pylint-7080",
+    "commit": "3c5eca2ded3dd2b59ebaf23eb289453b5d2930f0",
+    "gold": [
+      "pylint/lint/expand_modules.py"
+    ],
+    "candidates": 1839,
+    "bm25": {
+      "first": null,
+      "span": false,
+      "chars": 5970,
+      "files": [
+        "tests/test_self.py",
+        "pylint/checkers/format.py",
+        "pylint/lint/base_options.py",
+        "pylint/checkers/design_analysis.py",
+        "pylint/config/arguments_manager.py"
+      ]
+    },
+    "prior": {
+      "first": null,
+      "span": false,
+      "chars": 5686,
+      "files": [
+        "pylint/checkers/format.py",
+        "pylint/lint/base_options.py",
+        "pylint/checkers/design_analysis.py",
+        "pylint/config/arguments_manager.py",
+        "pylint/checkers/base/name_checker/naming_style.py"
+      ]
+    },
+    "local": {
+      "first": null,
+      "span": false,
+      "chars": 5935,
+      "files": [
+        "pylint/checkers/design_analysis.py",
+        "pylint/checkers/base/name_checker/naming_style.py",
+        "pylint/checkers/base/name_checker/checker.py",
+        "pylint/checkers/similar.py",
+        "pylint/checkers/classes/class_checker.py"
+      ]
+    },
+    "score": {
+      "first": null,
+      "span": false,
+      "chars": 5970,
+      "files": [
+        "pylint/checkers/base/name_checker/naming_style.py",
+        "pylint/checkers/design_analysis.py",
+        "pylint/checkers/base/name_checker/checker.py",
+        "pylint/lint/pylinter.py",
+        "pylint/checkers/similar.py"
+      ]
+    }
+  },
+  {
+    "task": "pylint-dev__pylint-7277",
+    "commit": "684a1d6aa0a6791e20078bc524f97c8906332390",
+    "gold": [
+      "pylint/__init__.py"
+    ],
+    "candidates": 1850,
+    "bm25": {
+      "first": 1,
+      "span": true,
+      "chars": 5914,
+      "files": [
+        "pylint/__init__.py",
+        "tests/test_self.py",
+        "pylint/epylint.py",
+        "pylint/lint/pylinter.py",
+        "pylint/config/config_initialization.py"
+      ]
+    },
+    "prior": {
+      "first": 1,
+      "span": true,
+      "chars": 5469,
+      "files": [
+        "pylint/__init__.py",
+        "pylint/epylint.py",
+        "pylint/lint/pylinter.py",
+        "pylint/config/config_initialization.py",
+        "pylint/lint/run.py"
+      ]
+    },
+    "local": {
+      "first": 1,
+      "span": true,
+      "chars": 5926,
+      "files": [
+        "pylint/__init__.py",
+        "pylint/lint/run.py",
+        "pylint/testutils/_primer/primer_run_command.py",
+        "pylint/epylint.py",
+        "pylint/lint/pylinter.py"
+      ]
+    },
+    "score": {
+      "first": 2,
+      "span": true,
+      "chars": 5761,
+      "files": [
+        "pylint/lint/run.py",
+        "pylint/__init__.py",
+        "pylint/lint/pylinter.py",
+        "pylint/testutils/_primer/primer_run_command.py",
+        "pylint/epylint.py"
+      ]
+    }
+  },
+  {
+    "task": "pylint-dev__pylint-8898",
+    "commit": "1f8c4d9eb185c16a2c1d881c054f015e1c2eb334",
+    "gold": [
+      "pylint/config/argument.py",
+      "pylint/utils/__init__.py",
+      "pylint/utils/utils.py"
+    ],
+    "candidates": 2095,
+    "bm25": {
+      "first": 3,
+      "span": true,
+      "chars": 5873,
+      "files": [
+        "pylint/config/arguments_manager.py",
+        "pylint/config/config_initialization.py",
+        "pylint/config/argument.py",
+        "pylint/config/callback_actions.py",
+        "pylint/lint/base_options.py"
+      ]
+    },
+    "prior": {
+      "first": 3,
+      "span": true,
+      "chars": 5873,
+      "files": [
+        "pylint/config/arguments_manager.py",
+        "pylint/config/config_initialization.py",
+        "pylint/config/argument.py",
+        "pylint/config/callback_actions.py",
+        "pylint/lint/base_options.py"
+      ]
+    },
+    "local": {
+      "first": 3,
+      "span": true,
+      "chars": 5964,
+      "files": [
+        "pylint/config/arguments_manager.py",
+        "pylint/config/config_initialization.py",
+        "pylint/config/argument.py",
+        "pylint/lint/run.py",
+        "pylint/config/callback_actions.py"
+      ]
+    },
+    "score": {
+      "first": 3,
+      "span": true,
+      "chars": 5961,
+      "files": [
+        "pylint/config/arguments_manager.py",
+        "pylint/config/config_initialization.py",
+        "pylint/config/argument.py",
+        "pylint/config/callback_actions.py",
+        "pylint/lint/run.py"
+      ]
+    }
+  },
+  {
+    "task": "pytest-dev__pytest-10051",
+    "commit": "aa55975c7d3f6c9f6d7f68accc41bb7cadf0eb9a",
+    "gold": [
+      "src/_pytest/logging.py"
+    ],
+    "candidates": 236,
+    "bm25": {
+      "first": 1,
+      "span": true,
+      "chars": 5516,
+      "files": [
+        "src/_pytest/logging.py",
+        "testing/logging/test_fixture.py",
+        "src/_pytest/config/__init__.py",
+        "doc/en/conf.py",
+        "src/_pytest/junitxml.py"
+      ]
+    },
+    "prior": {
+      "first": 1,
+      "span": true,
+      "chars": 5866,
+      "files": [
+        "src/_pytest/logging.py",
+        "src/_pytest/config/__init__.py",
+        "doc/en/conf.py",
+        "src/_pytest/junitxml.py",
+        "src/_pytest/pytester.py"
+      ]
+    },
+    "local": {
+      "first": 1,
+      "span": true,
+      "chars": 5666,
+      "files": [
+        "src/_pytest/logging.py",
+        "src/_pytest/pytester.py",
+        "src/_pytest/config/__init__.py",
+        "src/_pytest/junitxml.py",
+        "src/_pytest/reports.py"
+      ]
+    },
+    "score": {
+      "first": 1,
+      "span": true,
+      "chars": 5932,
+      "files": [
+        "src/_pytest/logging.py",
+        "src/_pytest/config/__init__.py",
+        "src/_pytest/pytester.py",
+        "src/_pytest/recwarn.py",
+        "src/_pytest/reports.py"
+      ]
+    }
+  },
+  {
+    "task": "pytest-dev__pytest-10081",
+    "commit": "da9a2b584eb7a6c7e924b2621ed0ddaeca0a7bea",
+    "gold": [
+      "src/_pytest/unittest.py"
+    ],
+    "candidates": 236,
+    "bm25": {
+      "first": 3,
+      "span": true,
+      "chars": 5627,
+      "files": [
+        "testing/test_unittest.py",
+        "testing/test_debugging.py",
+        "src/_pytest/unittest.py",
+        "src/_pytest/config/__init__.py",
+        "src/_pytest/debugging.py"
+      ]
+    },
+    "prior": {
+      "first": 1,
+      "span": true,
+      "chars": 5961,
+      "files": [
+        "src/_pytest/unittest.py",
+        "src/_pytest/config/__init__.py",
+        "src/_pytest/debugging.py",
+        "src/_pytest/hookspec.py",
+        "src/_pytest/python.py"
+      ]
+    },
+    "local": {
+      "first": 1,
+      "span": true,
+      "chars": 5958,
+      "files": [
+        "src/_pytest/unittest.py",
+        "src/_pytest/debugging.py",
+        "src/_pytest/python.py",
+        "src/_pytest/config/__init__.py",
+        "src/_pytest/fixtures.py"
+      ]
+    },
+    "score": {
+      "first": 1,
+      "span": true,
+      "chars": 5887,
+      "files": [
+        "src/_pytest/unittest.py",
+        "src/_pytest/debugging.py",
+        "src/_pytest/python.py",
+        "src/_pytest/fixtures.py",
+        "src/_pytest/config/__init__.py"
+      ]
+    }
+  },
+  {
+    "task": "pytest-dev__pytest-10356",
+    "commit": "3c1534944cbd34e8a41bc9e76818018fadefc9a1",
+    "gold": [
+      "src/_pytest/mark/structures.py"
+    ],
+    "candidates": 235,
+    "bm25": {
+      "first": null,
+      "span": false,
+      "chars": 5969,
+      "files": [
+        "src/_pytest/python.py",
+        "src/_pytest/nodes.py",
+        "src/_pytest/python_api.py",
+        "src/_pytest/config/__init__.py",
+        "src/_pytest/fixtures.py"
+      ]
+    },
+    "prior": {
+      "first": null,
+      "span": false,
+      "chars": 5969,
+      "files": [
+        "src/_pytest/python.py",
+        "src/_pytest/nodes.py",
+        "src/_pytest/python_api.py",
+        "src/_pytest/config/__init__.py",
+        "src/_pytest/fixtures.py"
+      ]
+    },
+    "local": {
+      "first": 2,
+      "span": true,
+      "chars": 5965,
+      "files": [
+        "src/_pytest/python.py",
+        "src/_pytest/mark/structures.py",
+        "src/_pytest/nodes.py",
+        "src/_pytest/fixtures.py",
+        "src/_pytest/python_api.py"
+      ]
+    },
+    "score": {
+      "first": 3,
+      "span": true,
+      "chars": 5950,
+      "files": [
+        "src/_pytest/python.py",
+        "src/_pytest/nodes.py",
+        "src/_pytest/mark/structures.py",
+        "src/_pytest/fixtures.py",
+        "src/_pytest/config/__init__.py"
+      ]
+    }
+  },
+  {
+    "task": "pytest-dev__pytest-5262",
+    "commit": "58e6a09db49f34886ff13f3b7520dd0bcd7063cd",
+    "gold": [
+      "src/_pytest/capture.py"
+    ],
+    "candidates": 189,
+    "bm25": {
+      "first": 1,
+      "span": false,
+      "chars": 5966,
+      "files": [
+        "src/_pytest/capture.py",
+        "src/_pytest/terminal.py",
+        "src/_pytest/pytester.py",
+        "src/_pytest/assertion/rewrite.py",
+        "src/_pytest/config/__init__.py"
+      ]
+    },
+    "prior": {
+      "first": 1,
+      "span": false,
+      "chars": 5966,
+      "files": [
+        "src/_pytest/capture.py",
+        "src/_pytest/terminal.py",
+        "src/_pytest/pytester.py",
+        "src/_pytest/assertion/rewrite.py",
+        "src/_pytest/config/__init__.py"
+      ]
+    },
+    "local": {
+      "first": 1,
+      "span": false,
+      "chars": 5962,
+      "files": [
+        "src/_pytest/capture.py",
+        "src/_pytest/terminal.py",
+        "src/_pytest/pytester.py",
+        "src/_pytest/python.py",
+        "src/_pytest/assertion/rewrite.py"
+      ]
+    },
+    "score": {
+      "first": 1,
+      "span": false,
+      "chars": 5958,
+      "files": [
+        "src/_pytest/capture.py",
+        "src/_pytest/compat.py",
+        "src/_pytest/assertion/rewrite.py",
+        "src/_pytest/terminal.py",
+        "src/_pytest/config/__init__.py"
+      ]
+    }
+  },
+  {
+    "task": "pytest-dev__pytest-5631",
+    "commit": "cb828ebe70b4fa35cd5f9a7ee024272237eab351",
+    "gold": [
+      "src/_pytest/compat.py"
+    ],
+    "candidates": 192,
+    "bm25": {
+      "first": 2,
+      "span": false,
+      "chars": 5945,
+      "files": [
+        "src/_pytest/python.py",
+        "src/_pytest/compat.py",
+        "src/_pytest/fixtures.py",
+        "testing/python/integration.py",
+        "src/_pytest/config/__init__.py"
+      ]
+    },
+    "prior": {
+      "first": 2,
+      "span": false,
+      "chars": 5873,
+      "files": [
+        "src/_pytest/python.py",
+        "src/_pytest/compat.py",
+        "src/_pytest/fixtures.py",
+        "src/_pytest/config/__init__.py",
+        "src/_pytest/pytester.py"
+      ]
+    },
+    "local": {
+      "first": 2,
+      "span": false,
+      "chars": 5964,
+      "files": [
+        "src/_pytest/python.py",
+        "src/_pytest/compat.py",
+        "src/_pytest/fixtures.py",
+        "src/_pytest/config/__init__.py",
+        "src/_pytest/assertion/rewrite.py"
+      ]
+    },
+    "score": {
+      "first": 2,
+      "span": false,
+      "chars": 5964,
+      "files": [
+        "src/_pytest/python.py",
+        "src/_pytest/compat.py",
+        "src/_pytest/fixtures.py",
+        "src/_pytest/config/__init__.py",
+        "src/_pytest/assertion/rewrite.py"
+      ]
+    }
+  },
+  {
+    "task": "pytest-dev__pytest-5787",
+    "commit": "955e54221008aba577ecbaefa15679f6777d3bf8",
+    "gold": [
+      "src/_pytest/reports.py"
+    ],
+    "candidates": 193,
+    "bm25": {
+      "first": null,
+      "span": false,
+      "chars": 5944,
+      "files": [
+        "testing/code/test_excinfo.py",
+        "src/_pytest/_code/code.py",
+        "src/_pytest/main.py",
+        "src/_pytest/fixtures.py",
+        "testing/test_runner.py"
+      ]
+    },
+    "prior": {
+      "first": null,
+      "span": false,
+      "chars": 5947,
+      "files": [
+        "src/_pytest/_code/code.py",
+        "src/_pytest/main.py",
+        "src/_pytest/fixtures.py",
+        "src/_pytest/config/__init__.py",
+        "src/_pytest/python.py"
+      ]
+    },
+    "local": {
+      "first": null,
+      "span": false,
+      "chars": 5964,
+      "files": [
+        "testing/example_scripts/collect/package_infinite_recursion/tests/test_basic.py",
+        "src/_pytest/_code/code.py",
+        "src/_pytest/python.py",
+        "src/_pytest/nodes.py",
+        "src/_pytest/main.py"
+      ]
+    },
+    "score": {
+      "first": null,
+      "span": false,
+      "chars": 5954,
+      "files": [
+        "testing/example_scripts/collect/package_infinite_recursion/tests/test_basic.py",
+        "src/_pytest/_code/code.py",
+        "src/_pytest/python.py",
+        "src/_pytest/main.py",
+        "src/_pytest/fixtures.py"
+      ]
+    }
+  },
+  {
+    "task": "pytest-dev__pytest-5809",
+    "commit": "8aba863a634f40560e25055d179220f0eefabe9a",
+    "gold": [
+      "src/_pytest/pastebin.py"
+    ],
+    "candidates": 190,
+    "bm25": {
+      "first": 1,
+      "span": true,
+      "chars": 5960,
+      "files": [
+        "src/_pytest/pastebin.py",
+        "testing/test_pastebin.py",
+        "src/_pytest/capture.py",
+        "src/_pytest/doctest.py",
+        "testing/test_assertrewrite.py"
+      ]
+    },
+    "prior": {
+      "first": 1,
+      "span": true,
+      "chars": 5448,
+      "files": [
+        "src/_pytest/pastebin.py",
+        "src/_pytest/capture.py",
+        "src/_pytest/doctest.py",
+        "src/_pytest/junitxml.py",
+        "src/_pytest/pytester.py"
+      ]
+    },
+    "local": {
+      "first": 1,
+      "span": true,
+      "chars": 5952,
+      "files": [
+        "src/_pytest/pastebin.py",
+        "src/_pytest/capture.py",
+        "testing/test_pastebin.py",
+        "src/_pytest/pytester.py",
+        "src/_pytest/doctest.py"
+      ]
+    },
+    "score": {
+      "first": 1,
+      "span": true,
+      "chars": 5968,
+      "files": [
+        "src/_pytest/pastebin.py",
+        "src/_pytest/capture.py",
+        "src/_pytest/pytester.py",
+        "testing/test_pastebin.py",
+        "src/_pytest/assertion/rewrite.py"
+      ]
+    }
+  },
+  {
+    "task": "pytest-dev__pytest-5840",
+    "commit": "73c5b7f4b11a81e971f7d1bb18072e06a87060f4",
+    "gold": [
+      "src/_pytest/config/__init__.py",
+      "src/_pytest/pathlib.py"
+    ],
+    "candidates": 193,
+    "bm25": {
+      "first": 2,
+      "span": false,
+      "chars": 5951,
+      "files": [
+        "testing/acceptance_test.py",
+        "src/_pytest/pathlib.py",
+        "src/_pytest/config/__init__.py",
+        "testing/python/collect.py",
+        "src/_pytest/main.py"
+      ]
+    },
+    "prior": {
+      "first": 1,
+      "span": false,
+      "chars": 5967,
+      "files": [
+        "src/_pytest/pathlib.py",
+        "src/_pytest/config/__init__.py",
+        "src/_pytest/main.py",
+        "src/_pytest/monkeypatch.py",
+        "src/_pytest/python.py"
+      ]
+    },
+    "local": {
+      "first": 5,
+      "span": false,
+      "chars": 4969,
+      "files": [
+        "doc/en/example/nonpython/conftest.py",
+        "src/_pytest/python.py",
+        "src/_pytest/main.py",
+        "doc/en/example/py2py3/conftest.py",
+        "src/_pytest/pathlib.py"
+      ]
+    },
+    "score": {
+      "first": 4,
+      "span": false,
+      "chars": 5767,
+      "files": [
+        "src/_pytest/python.py",
+        "src/_pytest/main.py",
+        "doc/en/example/nonpython/conftest.py",
+        "src/_pytest/config/__init__.py",
+        "src/_pytest/pathlib.py"
+      ]
+    }
+  },
+  {
+    "task": "pytest-dev__pytest-6197",
+    "commit": "e856638ba086fcf5bebf1bebea32d5cf78de87b4",
+    "gold": [
+      "src/_pytest/python.py"
+    ],
+    "candidates": 194,
+    "bm25": {
+      "first": null,
+      "span": false,
+      "chars": 5568,
+      "files": [
+        "src/_pytest/main.py",
+        "testing/test_assertrewrite.py",
+        "src/_pytest/pytester.py",
+        "testing/test_terminal.py",
+        "testing/test_collection.py"
+      ]
+    },
+    "prior": {
+      "first": null,
+      "span": false,
+      "chars": 5937,
+      "files": [
+        "src/_pytest/main.py",
+        "src/_pytest/pytester.py",
+        "src/_pytest/config/__init__.py",
+        "src/_pytest/terminal.py",
+        "src/_pytest/cacheprovider.py"
+      ]
+    },
+    "local": {
+      "first": null,
+      "span": false,
+      "chars": 5966,
+      "files": [
+        "src/_pytest/main.py",
+        "src/_pytest/pytester.py",
+        "src/_pytest/config/__init__.py",
+        "src/_pytest/cacheprovider.py",
+        "src/_pytest/assertion/rewrite.py"
+      ]
+    },
+    "score": {
+      "first": 4,
+      "span": false,
+      "chars": 5917,
+      "files": [
+        "src/_pytest/main.py",
+        "src/_pytest/config/__init__.py",
+        "src/_pytest/pytester.py",
+        "src/_pytest/python.py",
+        "src/_pytest/cacheprovider.py"
+      ]
+    }
+  },
+  {
+    "task": "pytest-dev__pytest-6202",
+    "commit": "3a668ea6ff24b0c8f00498c3144c63bac561d925",
+    "gold": [
+      "src/_pytest/python.py"
+    ],
+    "candidates": 194,
+    "bm25": {
+      "first": 5,
+      "span": true,
+      "chars": 5960,
+      "files": [
+        "src/_pytest/terminal.py",
+        "testing/python/collect.py",
+        "src/_pytest/doctest.py",
+        "src/_pytest/assertion/rewrite.py",
+        "src/_pytest/python.py"
+      ]
+    },
+    "prior": {
+      "first": 4,
+      "span": true,
+      "chars": 5288,
+      "files": [
+        "src/_pytest/terminal.py",
+        "src/_pytest/doctest.py",
+        "src/_pytest/assertion/rewrite.py",
+        "src/_pytest/python.py",
+        "src/_pytest/junitxml.py"
+      ]
+    },
+    "local": {
+      "first": 1,
+      "span": true,
+      "chars": 5921,
+      "files": [
+        "src/_pytest/python.py",
+        "src/_pytest/nodes.py",
+        "src/_pytest/reports.py",
+        "src/_pytest/doctest.py",
+        "src/_pytest/assertion/rewrite.py"
+      ]
+    },
+    "score": {
+      "first": 1,
+      "span": true,
+      "chars": 5941,
+      "files": [
+        "src/_pytest/python.py",
+        "src/_pytest/nodes.py",
+        "src/_pytest/reports.py",
+        "src/_pytest/doctest.py",
+        "src/_pytest/_code/code.py"
+      ]
+    }
+  },
+  {
+    "task": "pytest-dev__pytest-7205",
+    "commit": "5e7f1ab4bf58e473e5d7f878eb2b499d7deabd29",
+    "gold": [
+      "src/_pytest/setuponly.py"
+    ],
+    "candidates": 202,
+    "bm25": {
+      "first": 2,
+      "span": true,
+      "chars": 5970,
+      "files": [
+        "src/_pytest/fixtures.py",
+        "src/_pytest/setuponly.py",
+        "src/_pytest/runner.py",
+        "src/_pytest/python.py",
+        "testing/python/fixtures.py"
+      ]
+    },
+    "prior": {
+      "first": 2,
+      "span": true,
+      "chars": 5970,
+      "files": [
+        "src/_pytest/fixtures.py",
+        "src/_pytest/setuponly.py",
+        "src/_pytest/runner.py",
+        "src/_pytest/python.py",
+        "testing/python/fixtures.py"
+      ]
+    },
+    "local": {
+      "first": 3,
+      "span": true,
+      "chars": 5956,
+      "files": [
+        "src/_pytest/fixtures.py",
+        "src/_pytest/runner.py",
+        "src/_pytest/setuponly.py",
+        "src/_pytest/python.py",
+        "src/_pytest/capture.py"
+      ]
+    },
+    "score": {
+      "first": 3,
+      "span": true,
+      "chars": 5956,
+      "files": [
+        "src/_pytest/fixtures.py",
+        "src/_pytest/runner.py",
+        "src/_pytest/setuponly.py",
+        "src/_pytest/python.py",
+        "src/_pytest/capture.py"
+      ]
+    }
+  },
+  {
+    "task": "pytest-dev__pytest-7236",
+    "commit": "c98bc4cd3d687fe9b392d8eecd905627191d4f06",
+    "gold": [
+      "src/_pytest/unittest.py"
+    ],
+    "candidates": 201,
+    "bm25": {
+      "first": 4,
+      "span": true,
+      "chars": 5584,
+      "files": [
+        "testing/test_unittest.py",
+        "testing/test_debugging.py",
+        "src/_pytest/debugging.py",
+        "src/_pytest/unittest.py",
+        "testing/test_terminal.py"
+      ]
+    },
+    "prior": {
+      "first": 2,
+      "span": true,
+      "chars": 5958,
+      "files": [
+        "src/_pytest/debugging.py",
+        "src/_pytest/unittest.py",
+        "src/_pytest/terminal.py",
+        "src/_pytest/config/__init__.py",
+        "src/_pytest/python.py"
+      ]
+    },
+    "local": {
+      "first": 2,
+      "span": true,
+      "chars": 5943,
+      "files": [
+        "src/_pytest/debugging.py",
+        "src/_pytest/unittest.py",
+        "src/_pytest/python.py",
+        "src/_pytest/terminal.py",
+        "src/_pytest/fixtures.py"
+      ]
+    },
+    "score": {
+      "first": 2,
+      "span": true,
+      "chars": 5936,
+      "files": [
+        "src/_pytest/debugging.py",
+        "src/_pytest/unittest.py",
+        "src/_pytest/fixtures.py",
+        "src/_pytest/config/__init__.py",
+        "src/_pytest/runner.py"
+      ]
+    }
+  },
+  {
+    "task": "pytest-dev__pytest-7324",
+    "commit": "19ad5889353c7f5f2b65cc2acd346b7a9e95dfcd",
+    "gold": [
+      "src/_pytest/mark/expression.py"
+    ],
+    "candidates": 204,
+    "bm25": {
+      "first": null,
+      "span": false,
+      "chars": 5943,
+      "files": [
+        "src/_pytest/python_api.py",
+        "testing/test_doctest.py",
+        "testing/python/metafunc.py",
+        "src/_pytest/compat.py",
+        "testing/test_assertrewrite.py"
+      ]
+    },
+    "prior": {
+      "first": null,
+      "span": false,
+      "chars": 5959,
+      "files": [
+        "src/_pytest/python_api.py",
+        "src/_pytest/compat.py",
+        "scripts/release-on-comment.py",
+        "src/_pytest/config/__init__.py",
+        "src/_pytest/doctest.py"
+      ]
+    },
+    "local": {
+      "first": 1,
+      "span": false,
+      "chars": 5916,
+      "files": [
+        "src/_pytest/mark/expression.py",
+        "src/_pytest/python_api.py",
+        "src/_pytest/_code/code.py",
+        "src/_pytest/assertion/rewrite.py",
+        "src/_pytest/compat.py"
+      ]
+    },
+    "score": {
+      "first": 1,
+      "span": false,
+      "chars": 5965,
+      "files": [
+        "src/_pytest/mark/expression.py",
+        "src/_pytest/_code/code.py",
+        "src/_pytest/compat.py",
+        "src/_pytest/python_api.py",
+        "src/_pytest/assertion/rewrite.py"
+      ]
+    }
+  },
+  {
+    "task": "pytest-dev__pytest-7432",
+    "commit": "e6e300e729dd33956e5448d8be9a0b1540b4e53a",
+    "gold": [
+      "src/_pytest/skipping.py"
+    ],
+    "candidates": 206,
+    "bm25": {
+      "first": 1,
+      "span": false,
+      "chars": 5965,
+      "files": [
+        "src/_pytest/skipping.py",
+        "testing/test_skipping.py",
+        "src/_pytest/hookspec.py",
+        "src/_pytest/runner.py",
+        "src/_pytest/terminal.py"
+      ]
+    },
+    "prior": {
+      "first": 1,
+      "span": false,
+      "chars": 5943,
+      "files": [
+        "src/_pytest/skipping.py",
+        "src/_pytest/hookspec.py",
+        "src/_pytest/runner.py",
+        "src/_pytest/terminal.py",
+        "src/_pytest/pytester.py"
+      ]
+    },
+    "local": {
+      "first": 1,
+      "span": false,
+      "chars": 5950,
+      "files": [
+        "src/_pytest/skipping.py",
+        "src/_pytest/hookspec.py",
+        "src/_pytest/runner.py",
+        "src/_pytest/outcomes.py",
+        "src/_pytest/unittest.py"
+      ]
+    },
+    "score": {
+      "first": 1,
+      "span": false,
+      "chars": 5950,
+      "files": [
+        "src/_pytest/skipping.py",
+        "src/_pytest/runner.py",
+        "src/_pytest/nodes.py",
+        "src/_pytest/hookspec.py",
+        "src/_pytest/outcomes.py"
+      ]
+    }
+  },
+  {
+    "task": "pytest-dev__pytest-7490",
+    "commit": "7f7a36478abe7dd1fa993b115d22606aa0e35e88",
+    "gold": [
+      "src/_pytest/skipping.py"
+    ],
+    "candidates": 206,
+    "bm25": {
+      "first": null,
+      "span": false,
+      "chars": 5971,
+      "files": [
+        "src/_pytest/config/__init__.py",
+        "src/_pytest/pytester.py",
+        "testing/test_terminal.py",
+        "doc/en/conf.py",
+        "testing/acceptance_test.py"
+      ]
+    },
+    "prior": {
+      "first": null,
+      "span": false,
+      "chars": 5925,
+      "files": [
+        "src/_pytest/config/__init__.py",
+        "src/_pytest/pytester.py",
+        "doc/en/conf.py",
+        "src/_pytest/terminal.py",
+        "src/_pytest/fixtures.py"
+      ]
+    },
+    "local": {
+      "first": null,
+      "span": false,
+      "chars": 5949,
+      "files": [
+        "src/_pytest/fixtures.py",
+        "src/_pytest/nodes.py",
+        "src/_pytest/pytester.py",
+        "src/_pytest/config/__init__.py",
+        "doc/en/conf.py"
+      ]
+    },
+    "score": {
+      "first": null,
+      "span": false,
+      "chars": 5928,
+      "files": [
+        "src/_pytest/fixtures.py",
+        "src/_pytest/nodes.py",
+        "src/_pytest/config/__init__.py",
+        "src/_pytest/pytester.py",
+        "src/_pytest/python.py"
+      ]
+    }
+  },
+  {
+    "task": "pytest-dev__pytest-7521",
+    "commit": "41d211c24a6781843b174379d6d6538f5c17adb9",
+    "gold": [
+      "src/_pytest/capture.py"
+    ],
+    "candidates": 207,
+    "bm25": {
+      "first": null,
+      "span": false,
+      "chars": 5918,
+      "files": [
+        "testing/test_terminal.py",
+        "src/_pytest/terminal.py",
+        "src/_pytest/config/__init__.py",
+        "testing/test_config.py",
+        "testing/test_capture.py"
+      ]
+    },
+    "prior": {
+      "first": 5,
+      "span": false,
+      "chars": 5959,
+      "files": [
+        "src/_pytest/terminal.py",
+        "src/_pytest/config/__init__.py",
+        "src/_pytest/pytester.py",
+        "src/_pytest/logging.py",
+        "src/_pytest/capture.py"
+      ]
+    },
+    "local": {
+      "first": 1,
+      "span": false,
+      "chars": 5964,
+      "files": [
+        "src/_pytest/capture.py",
+        "src/_pytest/terminal.py",
+        "src/_pytest/config/__init__.py",
+        "src/_pytest/pytester.py",
+        "src/_pytest/python.py"
+      ]
+    },
+    "score": {
+      "first": 1,
+      "span": false,
+      "chars": 5962,
+      "files": [
+        "src/_pytest/capture.py",
+        "src/_pytest/terminal.py",
+        "src/_pytest/config/__init__.py",
+        "src/_pytest/fixtures.py",
+        "src/_pytest/pytester.py"
+      ]
+    }
+  },
+  {
+    "task": "pytest-dev__pytest-7571",
+    "commit": "422685d0bdc110547535036c1ff398b5e1c44145",
+    "gold": [
+      "src/_pytest/logging.py"
+    ],
+    "candidates": 207,
+    "bm25": {
+      "first": 1,
+      "span": true,
+      "chars": 5685,
+      "files": [
+        "src/_pytest/logging.py",
+        "doc/en/conf.py",
+        "testing/logging/test_fixture.py",
+        "testing/logging/test_reporting.py",
+        "testing/test_capture.py"
+      ]
+    },
+    "prior": {
+      "first": 1,
+      "span": true,
+      "chars": 5693,
+      "files": [
+        "src/_pytest/logging.py",
+        "doc/en/conf.py",
+        "src/_pytest/deprecated.py",
+        "src/_pytest/junitxml.py",
+        "testing/logging/test_fixture.py"
+      ]
+    },
+    "local": {
+      "first": 1,
+      "span": true,
+      "chars": 5632,
+      "files": [
+        "src/_pytest/logging.py",
+        "doc/en/conf.py",
+        "src/_pytest/pytester.py",
+        "testing/logging/test_fixture.py",
+        "src/_pytest/reports.py"
+      ]
+    },
+    "score": {
+      "first": 1,
+      "span": true,
+      "chars": 5853,
+      "files": [
+        "src/_pytest/logging.py",
+        "doc/en/conf.py",
+        "src/_pytest/pytester.py",
+        "src/_pytest/fixtures.py",
+        "src/_pytest/reports.py"
+      ]
+    }
+  },
+  {
+    "task": "pytest-dev__pytest-7982",
+    "commit": "a7e38c5c61928033a2dc1915cbee8caa8544a4d0",
+    "gold": [
+      "src/_pytest/pathlib.py"
+    ],
+    "candidates": 215,
+    "bm25": {
+      "first": 1,
+      "span": true,
+      "chars": 5957,
+      "files": [
+        "src/_pytest/pathlib.py",
+        "testing/test_conftest.py",
+        "testing/test_collection.py",
+        "testing/test_cacheprovider.py",
+        "testing/test_tmpdir.py"
+      ]
+    },
+    "prior": {
+      "first": 1,
+      "span": true,
+      "chars": 5943,
+      "files": [
+        "src/_pytest/pathlib.py",
+        "src/_pytest/config/__init__.py",
+        "src/_pytest/hookspec.py",
+        "src/_pytest/pytester.py",
+        "src/_pytest/cacheprovider.py"
+      ]
+    },
+    "local": {
+      "first": 1,
+      "span": true,
+      "chars": 5945,
+      "files": [
+        "src/_pytest/pathlib.py",
+        "src/_pytest/config/__init__.py",
+        "src/_pytest/outcomes.py",
+        "src/_pytest/hookspec.py",
+        "src/_pytest/pytester.py"
+      ]
+    },
+    "score": {
+      "first": 1,
+      "span": true,
+      "chars": 5802,
+      "files": [
+        "src/_pytest/pathlib.py",
+        "src/_pytest/config/__init__.py",
+        "src/_pytest/outcomes.py",
+        "src/_pytest/cacheprovider.py",
+        "src/_pytest/hookspec.py"
+      ]
+    }
+  },
+  {
+    "task": "pytest-dev__pytest-8399",
+    "commit": "6e7dc8bac831cd8cf7a53b08efa366bd84f0c0fe",
+    "gold": [
+      "src/_pytest/python.py",
+      "src/_pytest/unittest.py"
+    ],
+    "candidates": 227,
+    "bm25": {
+      "first": 4,
+      "span": false,
+      "chars": 5954,
+      "files": [
+        "testing/test_unittest.py",
+        "src/_pytest/python_api.py",
+        "src/_pytest/mark/structures.py",
+        "src/_pytest/unittest.py",
+        "testing/acceptance_test.py"
+      ]
+    },
+    "prior": {
+      "first": 3,
+      "span": false,
+      "chars": 5957,
+      "files": [
+        "src/_pytest/python_api.py",
+        "src/_pytest/mark/structures.py",
+        "src/_pytest/unittest.py",
+        "src/_pytest/python.py",
+        "src/_pytest/fixtures.py"
+      ]
+    },
+    "local": {
+      "first": 1,
+      "span": false,
+      "chars": 5934,
+      "files": [
+        "src/_pytest/unittest.py",
+        "src/_pytest/fixtures.py",
+        "src/_pytest/python.py",
+        "src/_pytest/_code/code.py",
+        "src/_pytest/mark/structures.py"
+      ]
+    },
+    "score": {
+      "first": 1,
+      "span": false,
+      "chars": 5934,
+      "files": [
+        "src/_pytest/unittest.py",
+        "src/_pytest/fixtures.py",
+        "src/_pytest/python.py",
+        "src/_pytest/_code/code.py",
+        "src/_pytest/mark/structures.py"
+      ]
+    }
+  }
+]

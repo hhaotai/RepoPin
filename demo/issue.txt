@@ -1,0 +1,4 @@
+结账时使用大额优惠券，支付金额变成负数
+订单金额 19 元，使用 30 元抵扣券，checkout 调用 apply_coupon 后支付失败。
+File "payments.py", line 4, in charge
+ValueError: negative payable amount

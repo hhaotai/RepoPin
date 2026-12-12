@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "repopin"
+version = "0.1.0"
+requires-python = ">=3.10"
+description = "Issue-directed Python code retrieval and inspectable context packs"
+dependencies = []
+
+[project.optional-dependencies]
+mcp = ["mcp>=1.12,<2"]
+
+[project.scripts]
+repopin = "repopin.__main__:main"
+repopin-mcp = "repopin.server:main"
+
+[tool.setuptools]
+packages = ["repopin"]
+
+[tool.setuptools.package-data]
+repopin = ["report.html"]

@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env*
+*.egg-info/
+build/
+dist/
+.cache/
+.repopin/
+/report.html
+context.md
+*.local.json
