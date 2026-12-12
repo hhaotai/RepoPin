@@ -8,7 +8,7 @@ import re
 import subprocess
 import zipfile
 
-from repopin.search import LIMIT, analyze, eligible, rank, pack
+from repopin.search import LIMIT, analyze, eligible, rank, pack, excerpts
 
 REV = "c104f840cc67f8b6eec6f759ebc8b2693d585d4a"
 SHA = "a45b1fe4e2f0c8390b2b2938ac83e92ed5979000856808f3679c07812e9e6dcd"
@@ -62,31 +62,34 @@ def gold(diff):
 
 def measure(items, truth):
     hits = [r["rank"] for r in items if r["path"] in truth]
-    span = any(r["start"] and any(r["start"] <= n <= r["end"]
-               for n in truth.get(r["path"], [])) for r in items)
+    span = any(s["start"] <= n <= s["end"] for r in items for s in excerpts(r)
+               for n in truth.get(r["path"], []))
     return dict(first=min(hits, default=None), span=bool(span),
                 chars=len(pack(items)), files=[r["path"] for r in items])
 
 
-def main():
+def dataset(cache, repos):
     import duckdb
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--cache", type=Path, default=Path(".cache"))
-    parser.add_argument("--out", type=Path, default=Path("benchmark/results.json"))
-    args = parser.parse_args()
-    args.cache.mkdir(parents=True, exist_ok=True)
+    cache.mkdir(parents=True, exist_ok=True)
     path = fetch(f"https://huggingface.co/datasets/princeton-nlp/SWE-bench_Verified/resolve/{REV}"
-                 "/data/test-00000-of-00001.parquet", args.cache / "verified.parquet")
+                 "/data/test-00000-of-00001.parquet", cache / "verified.parquet")
     if hashlib.sha256(path.read_bytes()).hexdigest() != SHA:
         raise ValueError("Unexpected parquet SHA256")
     rows = duckdb.execute("SELECT repo, instance_id, base_commit, problem_statement, patch "
                           "FROM read_parquet(?) ORDER BY instance_id", [str(path)]).fetchall()
-    results = []
     for repo, task, commit, issue, patch in rows:
-        if repo not in REPOS:
-            continue
-        snap = fetch(f"https://codeload.github.com/{repo}/zip/{commit}", args.cache / (task+".zip"))
-        index = analyze(archived(snap, commit), issue)
+        if repo in repos:
+            snap = fetch(f"https://codeload.github.com/{repo}/zip/{commit}", cache / (task+".zip"))
+            yield repo, task, commit, analyze(archived(snap, commit), issue), patch
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--cache", type=Path, default=Path(".cache"))
+    parser.add_argument("--out", type=Path, default=Path("benchmark/results.json"))
+    args = parser.parse_args()
+    results = []
+    for repo, task, commit, index, patch in dataset(args.cache, REPOS):
         predictions = {m: rank(index, m) for m in MODES}
         truth = gold(patch)
         results.append(dict(task=task, commit=commit, gold=sorted(truth), candidates=len(index[0]),

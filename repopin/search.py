@@ -98,8 +98,11 @@ def parse(path, text):
 
 
 def analyze(files, query, extra=""):
-    """File BM25 and a structured variant. No access to gold patches."""
-    docs = [parse(path, text) for path, text in files if text.strip()]
+    return score_docs([parse(path, text) for path, text in files if text.strip()], query, extra)
+
+
+def score_docs(docs, query, extra=""):
+    """Score an immutable snapshot so the workbench can reuse its parsed documents."""
     if not docs:
         raise ValueError("未找到可读的 Python 文件")
     count = len(docs)
@@ -118,6 +121,7 @@ def analyze(files, query, extra=""):
                for t in sorted(terms) if df[t]}
     frames = [(p.replace("\\", "/").lower(), int(n)) for p, n in FRAME.findall(query)]
     scores, edges = [], defaultdict(set)
+    relations = defaultdict(list)
     for d in docs:
         params = 1.5 * (.45 + .55 * d.size / avg)
         lexical = {t: w * 2.5 * d.freq[t] / (params + d.freq[t]) for t, w in weights.items()
@@ -137,6 +141,7 @@ def analyze(files, query, extra=""):
             owners = definitions.get(name, [])
             if len(owners) == 1 and owners[0] != d.path:
                 edges[d.path].add(owners[0])
+                relations[d.path].append((name, owners[0]))
         test = any(x in {"test", "tests", "testing", "docs", "examples", "vendor", "packages"}
                    or x.startswith("test_") or x.endswith("_test.py") for x in path.split("/"))
         raw = (sum(lexical.values()) + bonus) * (.52 if test and not explicit else 1)
@@ -145,7 +150,7 @@ def analyze(files, query, extra=""):
                            prior=base * (.52 if test and not explicit else 1),
                            local=raw, score=raw, hits=hits[:6],
                            symbols=symbols[:4], frame=traces[-1] if traces else None,
-                           explicit=explicit, via=None))
+                           explicit=explicit, via=None, imports=sorted(relations[d.path])))
     initial = sorted(scores, key=lambda r: (-r["score"], r["path"]))
     # Propagate once, along unambiguous imported names, without recursive amplification.
     support = {}
@@ -183,9 +188,13 @@ def snippet(doc, weights, frame, allowance):
     return lo + 1, hi, "\n".join(doc.lines[lo:hi])
 
 
-def rank(analysis, mode="score", top=5, budget=6000):
+def rank(analysis, mode="score", top=5, budget=6000, *, strategy="single", model=None):
     docs, scores, weights = analysis
     ordered = sorted(scores, key=lambda r: (-r[mode], r["path"]))
+    if strategy != "single":
+        from .windows import select
+        rows = [r for r in ordered[:top] if r[mode] > 0]
+        return select(rows, docs, weights, mode, budget, strategy, model)
     result, remaining = [], budget
     for i, row in enumerate(r for r in ordered[:top] if r[mode] > 0):
         path = row["path"]
@@ -206,3 +215,8 @@ def rank(analysis, mode="score", top=5, budget=6000):
 
 def pack(items):
     return "".join(item["markdown"] for item in items)
+
+
+def excerpts(row):
+    """Iterate actual selected ranges, never the gap between distant matches."""
+    return row.get("spans", [row] if row["markdown"] else [])

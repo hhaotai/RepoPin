@@ -1,0 +1,26 @@
+{
+  "features": [
+    "line",
+    "nearby",
+    "coverage",
+    "definition",
+    "control",
+    "doc",
+    "density",
+    "frame",
+    "rare"
+  ],
+  "weights": [
+    0.8642358,
+    0.4850185,
+    1.0557103,
+    0.3008548,
+    0.6261,
+    -0.4404958,
+    0.2322364,
+    0.4758334,
+    0.5639668
+  ],
+  "tasks": 36,
+  "pairs": 1060
+}
