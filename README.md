@@ -4,7 +4,7 @@
 
 Local investigation memory for coding agents. Resume across sessions, trace stale conclusions to changed lines and keep source-backed notes in your own workspace.
 
-**v0.5 开发预览** · [接入 Codex / Claude Code](docs/AGENT_CLIENTS.md) · [任务恢复与接口](docs/HANDOFF.md) · [工作台](docs/WORKBENCH.md) · [VS Code](editors/vscode/README.md) · [开源集成](docs/INTEGRATIONS.md)
+**v0.6 开发预览** · [局部反例与研究边界](docs/CONDITIONS.md) · [接入 Codex / Claude Code](docs/AGENT_CLIENTS.md) · [任务恢复](docs/HANDOFF.md) · [工作台](docs/WORKBENCH.md) · [VS Code](editors/vscode/README.md) · [开源集成](docs/INTEGRATIONS.md)
 
 ![一行改动影响两个任务，三条历史判断等待复核](demo/impact.png)
 
@@ -36,7 +36,7 @@ repopin-agent impact
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install ".[ui,languages,mcp]"
+.\.venv\Scripts\python.exe -m pip install ".[ui,languages,mcp,reasoning]"
 .\Handoff.cmd
 ```
 
@@ -50,7 +50,9 @@ python -m venv .venv
 
 点击待补查的位置。按新代码静态推导，应付金额是 0 元商品款加 8 元运费。券能否抵扣运费仍需业务确认。[查看推断依赖和接手步骤](docs/HANDOFF.md)。
 
-另一笔 100 元订单减 30 元，仍然免邮、应付 70 元。两笔订单都被标记，因为同一调用方变了。**需要复核的判断不一定错误**，当前版本不会自动推断不同输入下的语义等价性。
+另一笔 100 元订单减 30 元，仍然免邮、应付 70 元。两笔订单都被标记，因为同一调用方变了。**需要复核的判断不一定错误。**
+
+v0.6 的可选原型用 Z3 检查一条赋值。若原表达式返回 −11，加零下限会让结果变成 0。若它返回 0 到 1000 内的整数，赋值不变。两个范围由演示预设，覆盖第二笔的 70 元。工具优先展示有反例的任务，不自动确认支付结果。[原理、适用范围与已有工作](docs/CONDITIONS.md)
 
 想自己从头排查，可打开 `Demo.cmd`，进入「代码工作台」点「试试优惠券排查」。换成自己的项目，直接把目录拖到 `RepoPin.cmd` 或执行 `repopin-ui /path/to/repo`。
 

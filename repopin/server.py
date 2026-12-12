@@ -94,21 +94,27 @@ def main():
             return tasks.list()
 
     @server.tool()
-    def watch_claim(claim: str, locations: list[str], title: str = "") -> dict[str, Any]:
+    def watch_claim(claim: str, locations: list[str], title: str = "",
+                    condition: dict | None = None) -> dict[str, Any]:
         """On request, remember ONE conclusion and its current source lines in one call.
         Use 1–12 repo-relative references like src/app.py:20-26 or lib/a.ts#L5-L9.
         Include relevant callers. Up to 8 extra static call-site hints are watched, not proven.
         No transcript or secrets. This is a new baseline, not proof
         the claim was correct when originally written. Later use review_impact without a task ID.
+        Optional condition: {path, line, low, high, op, value} on a cited Python assignment.
+        low..high are assumed possible integer values of the OLD right-hand side; op compares
+        the assigned value against an integer or "old" (==, !=, <, <=, >, >=). Never guess bounds.
         """
         with project.lock:
-            return tasks.watch(claim, locations, title)
+            return tasks.watch(claim, locations, title, condition=condition)
 
     @server.tool()
     def review_impact(limit: int = 20, offset: int = 0) -> dict[str, Any]:
         """Which previous conclusions might this checkout invalidate? No task ID required.
         Group shared locations across saved tasks, then resume_task for a specific task.
         Follow next_offset to review older pages. This does not switch your current task.
+        local_check only compares one conditional property. Inspect assumptions and downstream
+        claims even if preserved. A witness is a symbolic example, not an actual execution.
         """
         with project.lock:
             return tasks.impact(limit, offset)
@@ -128,6 +134,7 @@ def main():
         To update pass both plus the FULL replacement snapshot. Select 1–32 current IDs.
         Each finding: {id, kind: fact|inference|rejected, text, evidence_ids: [E-...],
         depends_on: [finding IDs]}. Facts require evidence. Record callers as dependencies.
+        At most one finding may specify a condition as documented in watch_claim.
         These are static observations only. Do not claim observed execution or outcomes.
         Notes are stored as plain text. Never include secrets. Previous revisions are retained.
         """
@@ -171,7 +178,7 @@ def main():
     @server.tool()
     def revise_task(task_id: str, revision: int, replacements: dict[str, str],
                     rewrites: dict[str, str], question: str | None = None,
-                    next_step: str | None = None) -> dict[str, Any]:
+                    next_step: str | None = None, condition: dict | None = None) -> dict[str, Any]:
         """Update text while keeping the same finding IDs, kinds and dependencies.
         replacements maps EVERY changed old evidence ID to a fresh session ID from follow_reference.
         rewrites maps EVERY review finding ID (including downstream ones) to its revised text.
@@ -179,6 +186,7 @@ def main():
         Use {} for no changes. Intact evidence and other notes survive. For new dependencies,
         use save_checkpoint instead. Replacing a P-... ID explicitly accepts that caller as evidence.
         Requires the latest revision. Changed source notes are dropped.
+        Rewriting a conditional finding clears its old bounds. Supply a new condition to rebind it.
         """
         with project.lock:
             current = tasks.resume(task_id, revision)
@@ -201,14 +209,30 @@ def main():
                     item = ref
                 mapping[old] = key
                 selected[key] = item
+            cleared = []
+            if condition is not None and not any("condition" in r and r["id"] in rewrites for r in rows):
+                raise ValueError("Use save_checkpoint to attach a condition to a different finding")
             for row in rows:
+                if "condition" in row and row["id"] in rewrites:
+                    row["condition"] = condition
+                    if condition is None:
+                        cleared.append(row["id"])
+                elif "condition" in row:
+                    rule = row["condition"]
+                    for key in row["evidence_ids"]:
+                        ref = refs[key]
+                        lo, hi = ref["original"]
+                        if ref["path"] == rule["path"] and lo <= rule["line"] <= hi:
+                            rule["line"] += ref["start"] - lo
+                            break
                 row["text"] = rewrites.get(row["id"], row["text"])
                 row["evidence_ids"] = [mapping[i] for i in row["evidence_ids"]]
             title = rows[0]["text"].strip().splitlines()[0][:80] if current["auto_title"] and rows[0]["text"].strip() else current["title"]
-            return tasks.save(title, selected, rows,
-                              current["question"] if question is None else question,
-                              current["next_step"] if next_step is None else next_step,
-                              task_id, revision, watch=current["watch"], auto_title=current["auto_title"])
+            saved = tasks.save(title, selected, rows,
+                               current["question"] if question is None else question,
+                               current["next_step"] if next_step is None else next_step,
+                               task_id, revision, watch=current["watch"], auto_title=current["auto_title"])
+            return dict(saved, cleared_conditions=cleared)
 
     server.run(transport="stdio")
 

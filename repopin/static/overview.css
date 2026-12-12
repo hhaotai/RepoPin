@@ -48,6 +48,9 @@ button.handover{white-space:nowrap;border-radius:9px;padding:10px 16px;gap:9px;f
 .claim:before{content:"";width:6px;height:6px;border-radius:50%;position:absolute;top:8px;left:0;background:#fff;border:2px solid #948fee}
 .claim:not(:last-child):after{content:"";border-left:1px solid #c4c1f6;position:absolute;top:18px;bottom:-22px;left:4px}
 .claim span{font-size:12px;color:#787f98;flex:none}
+.local-result{padding:8px 11px;margin-top:7px;line-height:1.7;border-radius:7px;color:#5b6277;background:#f1f3f9}
+.local-result.counterexample{color:#9a4614;background:#fff3e6}
+.local-result.preserved{color:#106750;background:#e8f7f1}
 .case-foot{border-top:1px solid #eff0f5;min-height:50px}
 .origin{font:12px var(--mono);color:#737991;overflow-wrap:anywhere;text-align:left}
 .open-task{color:var(--accent);white-space:nowrap;font-weight:600}

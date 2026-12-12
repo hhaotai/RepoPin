@@ -4,7 +4,7 @@
 
 ## 三分钟上手
 
-从源码安装 `.[ui,languages,mcp]`。Windows 打开 [Handoff.cmd](../Handoff.cmd)，其他系统在仓库根目录执行 `python -m demo.handoff`。
+从源码安装 `.[ui,languages,mcp,reasoning]`。Windows 打开 [Handoff.cmd](../Handoff.cmd)，其他系统在仓库根目录执行 `python -m demo.handoff`。省略 reasoning 时，普通证据复核仍可用，[局部条件](CONDITIONS.md)会显示未知。
 
 1. 在「变更影响」页选 **19 元订单**。另一个 100 元订单留在列表里，两个任务各自保存。
 2. 先看两条待复核的判断。原来推测网关收到 −3 元，进而推测会抛异常。上游金额变化会影响下游故障判断。

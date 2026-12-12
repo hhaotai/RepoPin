@@ -13,6 +13,7 @@ from uuid import uuid4
 
 from .project import run
 from .symbols import language
+from . import conditions
 
 
 def digest(text):
@@ -99,7 +100,7 @@ def inspect(project, saved, cache=None):
                 start=start, end=end, lang=language(path), code="\n".join(doc.lines[start-1:end]))
 
 
-def findings_graph(items, ids):
+def findings_graph(items, selected, project):
     if not isinstance(items, list) or len(items) > 24:
         raise ValueError("Expected up to 24 findings")
     graph, rows = TopologicalSorter(), {}
@@ -114,11 +115,15 @@ def findings_graph(items, ids):
         for values in (refs, deps):
             if not isinstance(values, list) or len(values) > 32 or not all(isinstance(v, str) for v in values):
                 raise ValueError("Expected lists of evidence or finding IDs")
-        if not set(refs) <= ids or not refs and (not deps or kind == "fact"):
+        if not set(refs) <= selected.keys() or not refs and (not deps or kind == "fact"):
             raise ValueError("Cite selected evidence for facts and at least one source for every finding")
         graph.add(key, *deps)
         rows[key] = dict(id=key, kind=kind, text=short(item.get("text"), required=True),
                          evidence_ids=refs, depends_on=deps)
+        if item.get("condition") is not None:
+            if any("binding" in row for row in rows.values()):
+                raise ValueError("Only one conditional observation per checkpoint is supported")
+            rows[key]["binding"] = conditions.capture(project, item["condition"], [selected[i] for i in refs])
     try:
         return [rows[k] for k in graph.static_order()]
     except (CycleError, KeyError):
@@ -163,7 +168,22 @@ def assess(project, payload, cache=None):
         # Keep the hint separate from proven sources. Only changed candidates trigger review.
         refs[key] = dict(item, potential_caller=True, symbol=saved["symbol"])
         rows = [dict(row, evidence_ids=[*row["evidence_ids"], key]) for row in rows]
-    return refs, review(dict(payload, findings=rows), refs)
+    result = review(dict(payload, findings=rows), refs)
+    for row in result["findings"]:
+        binding = row.pop("binding", None)
+        if not binding:
+            continue
+        row["condition"] = rule = binding["rule"]
+        if row["status"] != "review":
+            continue
+        if any(refs[k]["status"] == "changed" and refs[k]["path"] == rule["path"]
+               and refs[k]["original"][0] <= rule["line"] <= refs[k]["original"][1]
+               for k in row["evidence_ids"]):
+            row["local_check"] = conditions.compare(project, binding)
+        else:
+            row["local_check"] = dict(status="unknown", reason="Different or unresolved source changed",
+                                      scope=conditions.SCOPE, runtime_verified=False)
+    return refs, result
 
 
 def review(payload, evidence):
@@ -228,7 +248,7 @@ class Tasks:
                 tasks.append(record)
             return dict(tasks=tasks, current_branch=self.project.branch)
 
-    def watch(self, claim, locations, title="", *, preview=False, expected=None):
+    def watch(self, claim, locations, title="", *, preview=False, expected=None, condition=None):
         """Anchor an existing, user-selected finding to current repository lines."""
         from .evidence import Ledger
         claim = short(claim, required=True)
@@ -256,7 +276,8 @@ class Tasks:
             return dict(snippets=snippets, indexed=version(self.project)["indexed"])
         if expected is not None and expected != version(self.project)["indexed"]:
             raise ValueError("源码已变化，请重新预览后保存")
-        finding = dict(id="claim", kind="inference", text=claim, evidence_ids=list(ledger.records))
+        finding = dict(id="claim", kind="inference", text=claim, evidence_ids=list(ledger.records),
+                       condition=condition)
         return self.save(title or claim.splitlines()[0][:80], ledger.records, [finding],
                          watch=True, auto_title=not title)
 
@@ -292,7 +313,13 @@ class Tasks:
                     lines = self.project.docs[path].lines
                     first = max(1, line-2)
                     loc.update(start=first, context=[s[:300] for s in lines[first-1:line+1]])
-        tasks.sort(key=lambda t: (-len(t["affected"]), -sum("start" not in r for r in t["sources"].values())))
+        def priority(task):
+            checks = [r.get("local_check", {}).get("status") for r in task["affected"]]
+            level = 0 if "counterexample" in checks else 2 if checks and all(
+                check == "preserved" for check in checks) else 1
+            return (level if any("start" not in r for r in task["sources"].values()) else 3,
+                    -len(task["affected"]))
+        tasks.sort(key=priority)
         return dict(tasks=tasks, locations=sorted(locations.values(), key=lambda l: -len(l["tasks"])),
                     current=version(self.project), next_offset=offset+limit if len(rows)>limit else None,
                     scope="Latest saved revisions only. Impact flags indicate review, not incorrectness. "
@@ -310,7 +337,7 @@ class Tasks:
                        watch=watch, auto_title=auto_title,
                        possible_callers=candidate_callers(self.project, selected) if watch else {},
                        anchors={k: anchor(self.project, v) for k,v in selected.items()},
-                       findings=findings_graph(findings, set(selected)))
+                       findings=findings_graph(findings, selected, self.project))
         record = dict(task_id=task_id, revision=revision+1, title=short(title, 160, True),
                       updated=datetime.now(timezone.utc).isoformat())
         with self.connection() as db:

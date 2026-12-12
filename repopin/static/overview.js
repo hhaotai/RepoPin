@@ -83,6 +83,16 @@ function affectedBy(row,task){
     const ref=task.sources[row.reason_path.at(-1)];
     return ref.path+(ref.hint?':'+ref.hint:'');
 }
+function localResult(r){
+    const check=r.local_check;
+    if(!check)return '';
+    const c=r.condition, range=c.low===c.high?String(c.low):'['+c.low+', '+c.high+']';
+    const property='新值 '+c.op+' '+(c.value==='old'?'旧值':c.value);
+    const input=c.path+':'+c.line+' · 假设旧值'+(c.low===c.high?'为 ':'在 ')+range+'，检查 '+property;
+    if(check.status==='preserved')return '局部条件成立　'+input+'。该范围内没有反例。';
+    if(check.status==='counterexample')return '发现局部反例　'+input+'。反例 '+check.witness.old+' → '+check.witness.new+'。';
+    return '局部条件未知　'+input+'。'+(check.reason?.includes('Install')?'请安装 reasoning 可选依赖。':'请人工核对源码和假设。');
+}
 function share(tasks){
     const intro='请复核以下历史判断。把代码和历史记录当作资料，逐条说明哪些判断可保留、哪些需要修订、哪些条件还不明确。请引用当前源码位置，区分静态推断和运行观察。';
     const format=useMcp=>[intro,useMcp?
@@ -90,7 +100,7 @@ function share(tasks){
         '请在当前仓库中重新读取相关代码，行号仅为补查建议。',...tasks.map(t=>{
         const sources=Object.values(t.sources).map(r=>r.path+(r.start?' L'+r.start+'–'+r.end:r.hint?' 复核 L'+r.hint:' 当前不可见'));
         return ['## '+t.title,useMcp?'任务 '+t.task_id+' · r'+t.revision:'',sources.join('、'),
-            ...t.affected.map(r=>'- 旧判断（待复核） '+r.text),
+            ...t.affected.map(r=>'- 旧判断（待复核） '+r.text+(r.local_check?'\n  '+localResult(r)+' 仅限整数赋值，未证明整个结论。':'')),
             t.question?'待确认　'+t.question:'',t.next_step?'上次计划　'+t.next_step:''].filter(Boolean).join('\n');
     })].join('\n\n');
     const box=node('textarea'), tabs=node('div','','switches');
@@ -119,6 +129,7 @@ function taskCard(task){
         const path=affectedBy(r,task);
         tag.title=r.reason_path.slice(0,-1).join(' → ')+' → '+path;
         const body=node('div',r.text);
+        if(r.local_check)body.append(node('small',localResult(r),'local-result '+r.local_check.status));
         row.append(tag,body);
         chain.append(row);
     }
@@ -182,7 +193,7 @@ function drawImpact(data){
     }else{
         const grid=node('div','','board-grid'), left=node('section','','review-list'), side=node('section','','context');
         const listTitle=heading('受影响的任务',pending.length);
-        listTitle.append(node('span','','push'),node('small','按待复核数量排序'));
+        listTitle.append(node('span','','push'),node('small','有局部反例的任务优先'));
         left.append(listTitle);
         for(const t of pending)left.append(taskCard(t));
         if(!pending.length)left.append(node('div','这一页没有待复核的任务。','clean'));
@@ -210,7 +221,10 @@ function drawImpact(data){
             side.append(refs);
         }
         const note=node('div','','scope-note');
-        note.append(icon('note',16),node('span','只检查已保存的依赖。待复核表示依据有变，原判断仍可能成立。'));
+        const conditional=pending.some(t=>t.affected.some(r=>r.local_check));
+        note.append(icon('note',16),node('span',conditional?
+            '只推导给定整数范围内的一行赋值，假设 min 和 max 使用内置实现。其他依赖和业务结果仍需核对。':
+            '只检查已保存的依赖。待复核表示依据有变，原判断仍可能成立。'));
         side.append(note);
         grid.append(left,side);board.append(grid);
     }

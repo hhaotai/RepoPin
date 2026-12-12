@@ -41,7 +41,8 @@ async def prepare(folder, log=None):
                 dict(id="discount", kind="fact", text="定价函数直接扣除固定券面额，可返回 −11 元。原价低于 99 元时运费为 8 元。", evidence_ids=[p]),
                 dict(id="guard", kind="fact", text="支付网关拒绝负金额。", evidence_ids=[g]),
                 dict(id="amount", kind="inference", text="结账时将 −11 元与 8 元运费相加，网关收到 −3 元。",
-                     evidence_ids=[c], depends_on=["discount"]),
+                     evidence_ids=[c], depends_on=["discount"],
+                     condition=dict(path="checkout.py", line=8, low=-11, high=-11, op="==", value="old")),
                 dict(id="failure", kind="inference", text="这笔订单会因负金额抛错。", depends_on=["amount", "guard"]),
                 dict(id="discard", kind="rejected", text="移除支付层保护无法修正负金额的计算。", depends_on=["guard"])],
             question="优惠券是否可以抵扣运费？", next_step="重新核对结账时传给网关的金额。")
@@ -50,7 +51,9 @@ async def prepare(folder, log=None):
         ids = [key for key, ref in other["evidence"].items() if ref["path"] in ("pricing.py","checkout.py")]
         await call("save_checkpoint", title="100 元订单减 30 元是否免邮", evidence_ids=ids,
                    findings=[dict(id="shipping", kind="inference", text="按用券前金额判断免邮，应付 70 元。",
-                                  evidence_ids=ids)])
+                                  evidence_ids=ids,
+                                  # A deliberately wider integer domain containing the example's 70.
+                                  condition=dict(path="checkout.py", line=8, low=0, high=1000, op="==", value="old"))])
 
     # Only the private copy changes. A new process must recover the task from disk.
     caller = root / "checkout.py"

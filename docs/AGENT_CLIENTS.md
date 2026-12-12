@@ -8,7 +8,7 @@
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install ".[mcp,ui,languages]"
+.\.venv\Scripts\python.exe -m pip install ".[mcp,ui,languages,reasoning]"
 .\.venv\Scripts\repopin-agent.exe codex "D:\work\shop"
 ```
 

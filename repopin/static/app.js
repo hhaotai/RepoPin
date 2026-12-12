@@ -420,6 +420,10 @@ function report(data){
         item.append(node('strong',label+'　'),node('span',row.text),node('small',reason));
         content.append(item);
         lines.push('- '+row.id+' ['+label+'] '+row.text+reason+' · '+[...row.evidence_ids,...row.depends_on].join(', '));
+        if(row.local_check){
+            const result=localResult(row)+' 仅限该整数赋值，仍需复核整个判断。';
+            content.append(node('small',result,'local-result '+row.local_check.status));lines.push(result);
+        }
     }
     for(const [label,text] of [['待确认',data.question],['上次计划',data.next_step]]){
         if(text){content.append(node('p',label+'　'+text));lines.push(label+'　'+text);}
