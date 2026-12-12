@@ -87,6 +87,12 @@ def inspect(project, saved, cache=None):
         if len(matches) > 1 or (matches and not saved["unique"]):
             return dict(result, status="ambiguous", candidates=matches, hint=matches[0])
         if not matches:
+            # A preceding edit may have shifted the whole block. A unique
+            # surviving prefix can improve navigation, never validate a claim.
+            if width >= 3:
+                prefix = occurrences(current, needle[:64])
+                if len(prefix) == 1:
+                    start = prefix[0]
             offset = 0
             while offset < width:
                 pos = 32 * (start - 1 + offset)

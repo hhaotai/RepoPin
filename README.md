@@ -1,12 +1,23 @@
 # RepoPin
 
-**改了一行代码，哪些过去的判断需要重看？** RepoPin 从当前仓库反查受影响的历史判断，把多个任务中相同的补查位置合在一起。继续用 Codex、Claude Code 或其他助手就能接手。
+**上周让助手绕开的 bug，今天还需要绕开吗？** 用 Codex 或 Claude Code 结束排查时，保留一条会影响下一次操作的判断和源码依据。合并代码后，RepoPin 从改动反查本机保存的旧任务，把指向同一处的复核请求合并，再交给你熟悉的助手。
 
 Local investigation memory for coding agents. Resume across sessions, trace stale conclusions to changed lines and keep source-backed notes in your own workspace.
 
 **v0.6 开发预览** · [局部反例与研究边界](docs/CONDITIONS.md) · [接入 Codex / Claude Code](docs/AGENT_CLIENTS.md) · [任务恢复](docs/HANDOFF.md) · [工作台](docs/WORKBENCH.md) · [VS Code](editors/vscode/README.md) · [开源集成](docs/INTEGRATIONS.md)
 
-![一行改动影响两个任务，三条历史判断等待复核](demo/impact.png)
+### 用 pytest 的一次真实修复看看哪里会漏报
+
+在这个仓库根目录运行 `python -m demo.pytest_handoff`。需要 Python 3.10+ 和 GitHub 网络访问。脚本读取两份固定版本的源码，无需模型，不运行下载的代码。
+
+[pytest #10051](https://github.com/pytest-dev/pytest/pull/10051) 修复了清理日志后仍能读到旧记录的问题。我们用同一句旧判断，分别保存三段、共 18 行依据。只换其中三行，结果就不同。
+
+|保存时选了哪三行|合并后 RepoPin 提示什么|
+|---|---|
+|A · `caplog.clear()` 调用 `reset()` 的地方|提示重看[第 446 行](https://github.com/pytest-dev/pytest/blob/966d4fb3e4640de721f87e4190427975ea020c67/src/_pytest/logging.py#L446)，入口已经改调 `clear()`|
+|C · `reset()` 函数本身|没有提示。旧函数依然存在，这次却不会被调用，发生漏报|
+
+还有一条判断 B 同样触发了提示，复核后发现仍然正确。**工具只负责标出值得重看的位置。** 真实补丁配人工构造的笔记，结论来自静态阅读。[看三条笔记、原生助手对照方案和停止条件](PLAN.md)
 
 ### 如果你已经在用编程助手
 
@@ -20,7 +31,7 @@ repopin-agent impact
 
 前两行只给新开的 CLI 会话接入 RepoPin，最后一行在本地终端列出待复核位置。Windows 也可以把项目目录拖到 [StartCodex.cmd](StartCodex.cmd) 或 [StartClaude.cmd](StartClaude.cmd)，使用 RepoPin 根目录下的 `.venv`。**同目录跨分支共用任务，另一个 worktree 或克隆默认隔离。** 首次使用没有历史记录，需先保存一条判断。
 
-> 请用 RepoPin 的 watch_claim 记住刚才的结论和关键调用方，标题写成稳定的问题名。下次我要求继续时，用 review_impact 查看哪些依据变过。
+> 只记一条下次会影响操作的判断。用 RepoPin 的 watch_claim 保存，最多引用三段，给决定这条路径是否会执行的调用或分支留一段。找不到就写清缺口。下次继续时先用 review_impact 查变化，再核对结论。
 
 如果偏好可视化操作，使用工作台。
 
@@ -28,7 +39,9 @@ repopin-agent impact
 2. 代码变化后打开「变更影响」或调用 `review_impact`。无需回忆任务编号，按共享的补查位置查看当前源码与受影响的旧判断。
 3. 点「交给助手」预览要粘贴的内容。可选择普通文本或带 MCP 任务编号的版本。只复核本机已保存的记录，不自动读取其他助手的聊天或记忆。
 
-## 先用一个例子
+## 跨文件示例 · 优惠券与支付
+
+![一行改动影响两个任务，三条历史判断等待复核](demo/impact.png)
 
 一笔 19 元的订单使用 30 元优惠券后，支付层报了负金额错误。点开支付函数可以看到异常条件，真正决定金额的还有折扣计算和结账顺序。工作台让你在三个位置之间跳转，并把有用的几行整理到一起。
 
