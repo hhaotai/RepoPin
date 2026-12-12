@@ -4,7 +4,20 @@
 
 Local investigation memory for coding agents. Resume across sessions, trace stale conclusions to changed lines and keep source-backed notes in your own workspace.
 
-**v0.6 开发预览** · [局部反例与研究边界](docs/CONDITIONS.md) · [接入 Codex / Claude Code](docs/AGENT_CLIENTS.md) · [任务恢复](docs/HANDOFF.md) · [工作台](docs/WORKBENCH.md) · [VS Code](editors/vscode/README.md) · [开源集成](docs/INTEGRATIONS.md)
+**v0.7 开发预览** · [项目接入与卸载](docs/AGENT_CLIENTS.md) · [研究边界](docs/CONDITIONS.md) · [任务恢复](docs/HANDOFF.md) · [工作台](docs/WORKBENCH.md) · [VS Code](editors/vscode/README.md) · [开源集成](docs/INTEGRATIONS.md)
+
+### 安装一次，照常打开助手
+
+在目标 Git 仓库根目录，用一个长期保留的 Python 3.10+ 虚拟环境执行。第二行按客户端选择，使用 Claude Code 时把 `codex` 改为 `claude`。
+
+```shell
+python -m pip install "repopin[mcp] @ git+https://github.com/hhaotai/RepoPin.git"
+repopin-agent install codex
+```
+
+重新打开受信任项目，按客户端提示审核 MCP 和 `/hooks`。首次需授权，以后正常提问即可。例如「排查支付报错」，过几天再问「继续排查支付问题」。无需专用启动器或 Skill。
+
+安装后客户端会把每次提交的问题交给本地 RepoPin 匹配。它会提示助手保留值得复用的诊断，或提醒它核对有变化的依据。实际保存与复核取决于助手和权限。不会导入旧聊天，首次没有历史判断。仅在支持 MCP 工具钩子的客户端生效。[适用版本、数据范围与卸载](docs/AGENT_CLIENTS.md)
 
 ### 用 pytest 的一次真实修复看看哪里会漏报
 
@@ -19,7 +32,7 @@ Local investigation memory for coding agents. Resume across sessions, trace stal
 
 还有一条判断 B 同样触发了提示，复核后发现仍然正确。**工具只负责标出值得重看的位置。** 真实补丁配人工构造的笔记，结论来自静态阅读。[看三条笔记、原生助手对照方案和停止条件](PLAN.md)
 
-### 如果你已经在用编程助手
+### 只临时接入一个会话
 
 在 RepoPin 根目录创建并激活 Python 3.10+ 虚拟环境，执行 `python -m pip install ".[mcp]"`。进入你实际开发的仓库，按需执行下面任意一行。需要对应客户端已经安装。
 

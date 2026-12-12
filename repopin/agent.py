@@ -86,6 +86,10 @@ def show_impact(root, as_json):
 def main():
     parser = argparse.ArgumentParser(description="Use RepoPin with your current coding assistant.")
     commands = parser.add_subparsers(dest="client", required=True)
+    for action in ("install", "uninstall"):
+        command = commands.add_parser(action, help=f"{action.title()} project MCP and prompt hook")
+        command.add_argument("target", choices=("codex", "claude"))
+        command.add_argument("root", type=Path, nargs="?", default=Path.cwd())
     for name in ("codex", "claude", "vscode", "cursor", "impact", "watch"):
         desc = {"impact": "Show changed evidence in the terminal", "watch": "Remember one cited conclusion",
                 "vscode": "Print VS Code MCP JSON", "cursor": "Print Cursor MCP JSON"}
@@ -112,7 +116,10 @@ def main():
         root = args.root.resolve(strict=True)
         if not root.is_dir():
             raise ValueError("Choose an existing project directory")
-        if args.client == "impact":
+        if args.client in ("install", "uninstall"):
+            from .install import configure
+            configure(root, args.target, args.client == "uninstall")
+        elif args.client == "impact":
             show_impact(root, args.json)
         elif args.client == "watch":
             saved = Tasks(Project(root)).watch(args.claim, args.at)

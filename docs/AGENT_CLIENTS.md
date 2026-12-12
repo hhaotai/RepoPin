@@ -2,7 +2,40 @@
 
 适用于同一目录下反复排查、合并变更或切换助手的开发者。只需要 Git 查看一次差异时可直接用原来的工具。新安装不会自动导入任何聊天、原生记忆或历史判断。
 
-## 第一次接入
+## 按项目安装
+
+在目标 Git 仓库根目录运行。使用当前版 Codex CLI 或 Claude Code，客户端必须支持 `UserPromptSubmit` 的 `mcp_tool`。在长期保留的虚拟环境中安装，下面两条 install 命令按需选择。
+
+```shell
+python -m pip install "repopin[mcp] @ git+https://github.com/hhaotai/RepoPin.git"
+repopin-agent install codex
+repopin-agent install claude
+```
+
+也可以在 RepoPin 源码根目录执行 `python -m pip install ".[mcp]"`，再用 `repopin-agent install codex /path/to/repo` 指定目标。安装后重新打开目标仓库，按客户端要求审核服务和钩子。**Codex 需要信任项目，并在 CLI 的 `/hooks` 审核具体钩子**。信任前不会触发。Claude Code 按提示审核项目 MCP，在 `/mcp` 和 `/hooks` 查看。无需给助手永久写权限。项目路径、Python 环境或 REPOPIN_HOME 改变前，请先在原环境卸载。
+
+|正常提问|会发生什么|
+|---|---|
+|「排查支付报错」|若没有匹配笔记，提醒助手在确认有复用价值后，用 `watch_claim` 保存一条非敏感诊断，最多三段依据，优先包含调用点。助手可能跳过或请求权限|
+|「继续排查支付问题」|按关键词找候选，核对来源。提示相关任务编号和可能的变化行，建议助手用 `resume_task` 读原始依据，确认后再决定是否沿用|
+|「把导航栏改成蓝色」|无匹配且无诊断意图时返回空对象，不附加记忆|
+
+### 数据和限制
+
+客户端将当前问题传给本机 MCP 服务。匹配使用前 4096 个字符，对照最近 50 条任务的标题、判断与引用路径，最多核对两条。单说「继续」时可退回最近一条。使用中英文词项，可能漏掉同义表达或命中无关记录。候选命中时会重新检查仓库，钩子超时设为 4 秒，服务未就绪或超时可能没有提示。没有外部模型调用。钩子不保存问题，也不把笔记正文、路径或源码拼到高优先级提示中。助手后续读取的内容可能发给客户端的模型供应商。普通对话、客户端自身的日志和记录策略仍由客户端管理。
+
+安装器写入当前项目的 `.codex/config.toml`，或 Claude 的 `.mcp.json` 和 `.claude/settings.local.json`。它会合并本地配置，已有 TOML 需 Python 3.11+，JSON 将重新格式化。遇到 Git 已跟踪的目标文件、重定向路径或冲突服务时请改用下方临时启动器。机器路径通过本地 Git 排除规则隐藏。不会更改全局设置、自动授信或自动批准写入。不要强制提交这些配置。
+
+卸载对应客户端后重开项目。本地笔记和 Git 排除规则保留。
+
+```shell
+repopin-agent uninstall codex
+repopin-agent uninstall claude
+```
+
+本机用 Codex CLI 0.174.0 的 App Server 识别了项目钩子、连接 MCP 并直接调用了 `prompt_context`。未绕过信任，也未验证模型自动采纳。Claude 的配置已在临时目录生成和卸载，当前未验证其原生钩子触发。桌面端请核实对应版本的钩子支持。[Codex 官方钩子说明](https://learn.chatgpt.com/docs/hooks) · [Claude Code 官方钩子说明](https://code.claude.com/docs/en/hooks#mcp-tool-hook-fields)
+
+## 只临时接入一个会话
 
 在 RepoPin 源码目录用自己的 Python 环境安装。Windows PowerShell 示例包含可选工作台。
 

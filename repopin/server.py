@@ -1,5 +1,6 @@
 """Expose a read-only, single-root stdio server through the official Python MCP SDK."""
 import argparse
+import json
 from pathlib import Path
 from typing import Any
 
@@ -7,6 +8,7 @@ from .evidence import Ledger
 from .search import DEFAULT
 from .project import Project
 from .memory import Tasks
+from .prompt import context
 
 
 def main():
@@ -18,6 +20,12 @@ def main():
     ledger = Ledger(args.root, project)
     tasks = Tasks(project)
     server = FastMCP("RepoPin")
+
+    @server.tool(structured_output=False)
+    def prompt_context(prompt: str) -> str:
+        """Local UserPromptSubmit hook only. Do not manually forward chat messages."""
+        with project.lock:
+            return json.dumps(context(tasks, prompt), ensure_ascii=False)
 
     @server.tool()
     def locate_issue(issue: str, budget: int = 6000, strategy: str = DEFAULT,
@@ -96,7 +104,7 @@ def main():
     @server.tool()
     def watch_claim(claim: str, locations: list[str], title: str = "",
                     condition: dict | None = None) -> dict[str, Any]:
-        """On request, remember ONE conclusion and its current source lines in one call.
+        """When authorized, remember ONE conclusion and its current source lines in one call.
         Use 1–12 repo-relative references like src/app.py:20-26 or lib/a.ts#L5-L9.
         Include relevant callers. Up to 8 extra static call-site hints are watched, not proven.
         No transcript or secrets. This is a new baseline, not proof
