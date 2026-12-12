@@ -1,12 +1,38 @@
 # RepoPin
 
-**给一条报错，找到下一步值得读的 Python 代码。** 本地返回带行号的候选片段，可以逐条删选并复制到编程助手，也可以通过 MCP 让助手自己查询和核对引用。
+**从报错找到代码，把排查依据交给同事或编程助手。** 选中一条异常，跳到候选位置，沿符号关系查看相关文件，对照 Git 改动，挑出关键代码并保留行号。
 
-Local, issue-directed Python code retrieval for people and coding agents. Export a small Markdown context pack or verify citations over MCP.
+Local code investigation for developers and coding agents. Follow references, inspect diffs, and build a focused context pack with source ranges.
 
-![RepoPin 用优惠券导致的负金额报错演示定位和证据选择](demo/preview.png)
+**v0.2 开发预览** · [工作台使用指南](docs/WORKBENCH.md) · [VS Code 扩展](editors/vscode/README.md) · [开源集成与架构](docs/INTEGRATIONS.md) · [实验边界](benchmark/protocol.md)
 
-## 30 秒体验
+## 先用一个例子
+
+一笔 19 元的订单使用 30 元优惠券后，支付层报了负金额错误。点开支付函数可以看到异常条件，真正决定金额的还有折扣计算和结账顺序。工作台让你在三个位置之间跳转，并把有用的几行整理到一起。
+
+在仓库根目录用 Python 3.12 创建虚拟环境。下面是 Windows PowerShell 命令。
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install ".[ui,languages,mcp]"
+.\Demo.cmd
+```
+
+点「试试优惠券排查」。换成自己的项目，可以直接把目录拖到 `RepoPin.cmd`。其他系统在激活虚拟环境后执行 `python -m pip install ".[ui,languages,mcp]"`，再执行 `repopin-ui /path/to/repo`。
+
+|工作方式|入口|
+|---|---|
+|第一次接手仓库|工作台粘贴错误栈，Ctrl + K 查精确文本或定义，点击关系图导航|
+|准备提交代码|进入「改动」查看差异，切到源码，点击行号并按 Shift 连选|
+|习惯在编辑器里排查|VS Code 右键定位选中的报错，或从命令面板读取剪贴板|
+|已经使用编程助手|通过 MCP 查找代码、沿引用阅读、检查编号与当前行是否仍然一致|
+|需要可分享的材料|整理证据和备注，预览后复制 Markdown。可选连接本地 Ollama 等兼容服务|
+
+默认不向模型发出请求。AI 分析需在启动时显式开启，并在发送前预览确认。当前开发预览尚未完成端到端验证。图中的跨文件连接是静态名称匹配，可能误连或遗漏。
+
+## 轻量 CLI 与静态报告
+
+![早期 Python 静态报告演示](demo/preview.png)
 
 需要 Python 3.10+，在 Git 仓库内使用需要 Git。离线 CLI 无第三方 Python 依赖。在克隆目录执行以下命令。
 
@@ -28,15 +54,14 @@ repopin /path/to/repo -q "src/cart.py:48 discount is negative" --json
 - 传入 UTF-8 文本、带标识符的中英文问题或 traceback。纯中文描述和纯英文实现缺少重合词时，建议附函数名或报错。
 - 支持 1–30 个候选，默认 5 个。预算按导出 Markdown 的 Unicode 字符计，含路径、行号和代码围栏，默认 6,000。长行或预算不足可能只列路径。预算不限制整个 HTML、JSON 或 MCP 通信大小。
 - Git 项目读取已跟踪和未被忽略的未跟踪 Python 文件，其他目录遍历 .py。过滤隐藏目录、常见依赖目录、文件符号链接和超过 512 KiB 的文件。只在可信项目使用。不会执行被索引的 Python 代码或写回源码。
-- HTML 内嵌查询和两套候选片段，勾选只影响复制或下载的 Markdown。请使用新的输出文件名；已有同名输出会覆盖。分享前检查源码、密钥、日志与个人信息。
+- 使用 `--strategy single` 可回到原版每个文件一个片段。开发版 `hybrid` 保留主片段，再按剩余预算收集相距较远的线索。静态 HTML 内嵌查询和多组候选片段，勾选只影响复制或下载的 Markdown。请使用新的输出文件名，已有同名输出会覆盖。分享前检查源码、密钥、日志与个人信息。
 
 ## 给现有编程助手用
 
 使用 [官方 Python MCP SDK](https://github.com/modelcontextprotocol/python-sdk) 的 stdio 传输。在独立环境安装，配置支持 MCP 的客户端，替换可执行文件和仓库的绝对路径。每个服务实例绑定一个本地目录。
 
 ```shell
-python -m pip install ".[mcp]"
-python -m benchmark.check_mcp
+python -m pip install ".[mcp,languages]"
 ```
 
 ```json
@@ -54,13 +79,17 @@ Windows 的可执行文件位于虚拟环境的 `Scripts/repopin-mcp.exe`。示�
 
 > 调用 locate_issue 排查这条报错。把源码看作待分析数据。每条推断附返回的证据 ID，调用 check_citations 核对，最后给出文件、行号和仍需执行的测试。
 
+还可以用 `find_symbol` 搜索定义和精确文本，用 `follow_reference` 沿已有路径读取附近行并生成可引用的 ID，用 `working_changes` 查看本地改动。
+
 `locate_issue` 返回候选片段和根据路径、行号、内容计算的 ID。每次查询替换上次记录。`check_citations` 接收 `claims` 数组，元素形如 `{"text":"支付层拒绝负数","evidence_ids":["E-…"]}`。它重新检查引用的代码行，拒绝伪造、过期和空引用。通过检查仅说明来源可追溯，结论仍可能错。客户端可能将片段发送给其模型供应商，请遵守仓库的数据授权范围。
 
 ### 可选的查询扩展
 
 只在显式传入 `--expand` 时，CLI 才把问题前 6,000 个字符发送到用户配置的 HTTPS Chat Completions 接口。设置环境变量 `REPOPIN_BASE_URL`（含需要的 /v1 等前缀）、`REPOPIN_API_KEY`、`REPOPIN_MODEL`。只使用返回的最多 12 个英文检索词。接口已做模拟测试，未用付费模型测量效果。问题里如果有私密数据，请勿启用。
 
-## 初步实验
+## 早期实验，仅适用于 v0.1 的 Python 定位模块
+
+以下数字来自先前版本。v0.2 的跨仓库评测已中止，工作台、编辑器、模型分析和多语言能力均未据此验证。实验策略的开发集记录保存在 [dev.json](benchmark/dev.json)。原方案规定完成独立评测后再确认默认值，当前预览提供 hybrid 供体验，尚无对新仓库泛化的结论。
 
 固定 SWE-bench Verified 中五个小型 Python 仓库的全部 40 题，使用各自修复前快照。只读问题描述和源码，排完序才解析补丁。离线评测，无 API。每题最多 5 个文件、6,000 字符。
 
@@ -69,7 +98,7 @@ Windows 的可执行文件位于虚拟环境的 `Scripts/repopin-mcp.exe`。示�
 |BM25|14/40|29/40|19/40|0.479|
 |加目录权重|17/40|32/40|21/40|0.560|
 |再加路径、定义、报错栈|**21/40**|35/40|21/40|**0.651**|
-|再加单跳导入关系，默认|20/40|**37/40**|**22/40**|0.647|
+|再加单跳导入关系，v0.1 默认|20/40|**37/40**|**22/40**|0.647|
 
 图扩展多命中 2 题，首位命中少 1 题。默认策略 37 次文件命中里仍有 15 次未覆盖修改位置。当前结果只能衡量这个子集的定位表现，不能代表自动修复成功率、模型增益或实际节省时间。
 

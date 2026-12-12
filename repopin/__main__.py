@@ -9,7 +9,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-from .search import analyze, pack, rank, sources
+from .search import DEFAULT, STRATEGIES, analyze, excerpts, pack, rank, sources
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -50,11 +50,20 @@ def render(payload):
     return template.replace("/*DATA*/null", value)
 
 
-def build(files, repo, query, budget=6000, top=5, extra=""):
-    index = analyze(files, query, extra)
+def report(index, repo, query, budget=6000, top=5, extra="", strategy=DEFAULT):
+    score = rank(index, top=top, budget=budget, strategy=strategy)
+    original = rank(index, top=top, budget=budget)
+    bm25 = rank(index, "bm25", top, budget)
+    for rows in (score, original, bm25):
+        visible = {r["path"] for r in rows}
+        for row in rows:
+            row["imports"] = [(t, p) for t, p in row["imports"] if p in visible][:16]
     return dict(repo=repo, query=query, extra=extra, count=len(index[0]), budget=budget,
-                score=rank(index, "score", top, budget),
-                bm25=rank(index, "bm25", top, budget))
+                strategy=strategy, score=score, single=original, bm25=bm25)
+
+
+def build(files, repo, query, budget=6000, top=5, extra="", strategy=DEFAULT):
+    return report(analyze(files, query, extra), repo, query, budget, top, extra, strategy)
 
 
 def main(argv=None):
@@ -65,6 +74,7 @@ def main(argv=None):
     src.add_argument("-f", "--issue", type=Path, help="UTF-8 text file")
     p.add_argument("--budget", default=6000, type=int, help="Markdown character limit")
     p.add_argument("--top", default=5, type=int)
+    p.add_argument("--strategy", choices=STRATEGIES, default=DEFAULT)
     p.add_argument("--expand", action="store_true", help="Send first 6000 issue characters to configured provider")
     p.add_argument("--html", type=Path)
     p.add_argument("--md", type=Path)
@@ -82,7 +92,7 @@ def main(argv=None):
                 p.error("Choose a separate output file ending in " + suffix)
         extra = expand(query) if args.expand else ""
         payload = build(sources(args.root), args.root.resolve().name,
-                        query, args.budget, args.top, extra)
+                        query, args.budget, args.top, extra, args.strategy)
         if args.html:
             args.html.write_text(render(payload), encoding="utf-8", newline="\n")
         if args.md:
@@ -91,7 +101,7 @@ def main(argv=None):
             print(json.dumps(payload, ensure_ascii=False))
         else:
             for row in payload["score"]:
-                location = f":{row['start']}-{row['end']}" if row["start"] else ""
+                location = "".join(f":{s['start']}-{s['end']}" for s in excerpts(row))
                 print(f"{row['rank']:2}  {row['path']}{location}  {', '.join(row['hits'][:4])}")
             if not payload["score"]:
                 print("No matches. Include an identifier, filename or traceback.", file=sys.stderr)

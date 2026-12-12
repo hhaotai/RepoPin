@@ -1,0 +1,36 @@
+{
+  "name": "repopin",
+  "displayName": "RepoPin — Local Code Evidence",
+  "publisher": "hhaotai",
+  "description": "Locate an error in your workspace, jump to relevant lines and copy selected context.",
+  "repository": {"type": "git", "url": "https://github.com/hhaotai/RepoPin.git"},
+  "version": "0.2.0",
+  "engines": {"vscode": "^1.85.0"},
+  "categories": ["Other"],
+  "main": "./extension.js",
+  "capabilities": {"untrustedWorkspaces": {"supported": false}, "virtualWorkspaces": {"supported": false}},
+  "contributes": {
+    "commands": [
+      {"command": "repopin.locate", "title": "RepoPin: 定位选中的报错", "icon": "$(search)"},
+      {"command": "repopin.clipboard", "title": "RepoPin: 从剪贴板定位报错"},
+      {"command": "repopin.changed", "title": "RepoPin: 在本地改动中定位"},
+      {"command": "repopin.workbench", "title": "RepoPin: 打开本地工作台", "icon": "$(graph)"},
+      {"command": "repopin.last", "title": "RepoPin: 返回最近的候选位置"}
+    ],
+    "menus": {
+      "editor/context": [
+        {"when": "editorHasSelection && isWorkspaceTrusted", "command": "repopin.locate", "group": "navigation@50"}
+      ],
+      "explorer/context": [
+        {"when": "explorerResourceIsFolder && isWorkspaceTrusted", "command": "repopin.workbench", "group": "navigation@51"}
+      ]
+    },
+    "configuration": {
+      "title": "RepoPin",
+      "properties": {
+        "repopin.python": {"type": "string", "scope": "machine", "default": "", "description": "Absolute path of a Python interpreter with RepoPin installed. Empty uses the current workspace .venv or PATH."},
+        "repopin.budget": {"type": "number", "minimum": 512, "maximum": 24000, "default": 6000, "description": "Maximum Markdown character budget for retrieval."}
+      }
+    }
+  }
+}

@@ -29,10 +29,10 @@ footer{padding:18px 21px;margin-top:17px;background:white;border-radius:14px;bor
 <header><div><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#087b62"/><path d="M12 8 5 16l7 8m8-16 7 8-7 8" stroke="white" stroke-width="2.5" fill="none"/><circle cx="16" cy="16" r="3.6" fill="#c6f685"/></svg><b>RepoPin</b><span id="repo"></span><small>●　离线报告</small></div></header>
 <main>
 <section class="intro"><div class="label" id="label"></div><h1 id="title"></h1><div id="detail"></div></section>
-<div class="flex bar"><h2>候选文件　<small id="summary"></small></h2><div class="tabs"><button id="score">结构增强</button><button id="bm25">BM25 基线</button></div></div>
+<div class="flex bar"><h2>候选文件　<small id="summary"></small></h2><div class="tabs"><button id="score">结构增强</button><button id="single">原版单片段</button><button id="bm25">BM25 基线</button></div></div>
 <div class="grid"><div id="list"></div><section class="panel"><div class="flex file"><strong id="file" class="mono"></strong><small id="range"></small></div><pre id="code"></pre><div id="why"></div></section></div>
 <footer><div><strong id="usage"></strong><progress id="meter"></progress></div><div class="flex"><span role="status" id="status"></span><button class="secondary" id="save">下载 .md</button><button class="primary" id="copy">复制上下文　↗</button></div></footer>
-<div class="note">勾选文件以调整导出内容，点击文件名查看代码。排名分仅在当前策略内可比。导出只含路径、行号与代码片段，分享前请检查敏感信息。</div>
+<div class="note">逐段勾选以调整导出内容，点击文件名查看代码。排名分仅在当前策略内可比。导出只含路径、行号与代码片段，分享前请检查敏感信息。</div>
 </main>
 <script>
 const data=/*DATA*/null;
@@ -43,16 +43,18 @@ $('label').textContent='ISSUE  /  '+data.count+' PYTHON FILES';
 const [head,...tail]=data.query.split('\n');
 $('title').textContent=head.slice(0,100);
 $('detail').textContent=[head.slice(100),...tail,data.extra?'模型扩展词 · '+data.extra:''].filter(Boolean).join('\n');
-let mode,chosen=new Set(),md='';
+let mode,chosen=new Set(),md='',rows=[];
+$('score').textContent=({hybrid:'主片段 + 补充',learned:'学习排序',multi:'多片段',single:'单片段'})[data.strategy];
+if(data.strategy==='single')$('single').hidden=true;
 function update(){
- const selected=data[mode].filter(r=>chosen.has(r.path));
+ const selected=rows.filter(r=>chosen.has(r.key));
  md=selected.map(r=>r.markdown).join('');
  $('usage').textContent='已选 '+selected.length+' 个片段　'+[...md].length+' / '+data.budget+' 字符';
  $('meter').max=data.budget;$('meter').value=[...md].length;
  $('copy').disabled=$('save').disabled=!md;$('status').textContent='';
 }
 function show(r){
- document.querySelectorAll('.row').forEach(x=>x.classList.toggle('active',Number(x.dataset.rank)===r.rank));
+ document.querySelectorAll('.row').forEach(x=>x.classList.toggle('active',x.dataset.rank===r.key));
  $('file').textContent=r.path;$('range').textContent=r.start?'L'+r.start+' – '+r.end:'无可用片段';
  const code=$('code');code.replaceChildren();
  if(!r.markdown)code.append(el('div','预算不足，请提高字符上限或减少候选数。','empty'));
@@ -63,20 +65,21 @@ function show(r){
  code.append(s);
  });
  code.scrollTop=0;code.scrollLeft=0;
- const why=mode==='score'?[r.frame?'报错栈指向 L'+r.frame:r.explicit?'问题中提到文件名':'',r.symbols.length?'定义 '+r.symbols.join(', '):'',r.via?'由 '+r.via+' 导入':'']:[];
+ const why=mode!=='bm25'?[r.frame?'报错栈指向 L'+r.frame:r.explicit?'问题中提到文件名':'',r.symbols.length?'定义 '+r.symbols.join(', '):'',r.via?'引用线索 '+r.via:'']:[];
  why.push(r.hits.length?'词项 '+r.hits.join(' · '):'');
  $('why').textContent=why.filter(Boolean).join('　/　')||'相关路径或依赖';
 }
 function switchTo(next){
  mode=next;chosen.clear();
- for(const key of ['score','bm25']){$(key).classList.toggle('on',mode===key);$(key).setAttribute('aria-pressed',mode===key)}
- const rows=data[mode];$('summary').textContent=rows.length+' 个匹配';
+ for(const key of ['score','single','bm25']){$(key).classList.toggle('on',mode===key);$(key).setAttribute('aria-pressed',mode===key)}
+ rows=data[mode].flatMap(r=>(r.spans?.length?r.spans:[r]).map((s,i)=>({...r,...s,key:r.rank+'.'+i,part:i+1})));
+ $('summary').textContent=data[mode].length+' 个文件 · '+rows.filter(r=>r.markdown).length+' 段';
  $('list').replaceChildren();
  for(const r of rows){
- const row=el('div','','row');row.dataset.rank=r.rank;
- const check=document.createElement('input');check.type='checkbox';check.checked=!!r.markdown;check.disabled=!r.markdown;check.setAttribute('aria-label','导出 '+r.path);
- if(r.markdown)chosen.add(r.path);
- check.onchange=()=>{if(check.checked)chosen.add(r.path);else chosen.delete(r.path);update()};
+ const row=el('div','','row');row.dataset.rank=r.key;
+ const check=document.createElement('input');check.type='checkbox';check.checked=!!r.markdown;check.disabled=!r.markdown;check.setAttribute('aria-label','导出 '+r.path+' 第 '+r.part+' 段');
+ if(r.markdown)chosen.add(r.key);
+ check.onchange=()=>{if(check.checked)chosen.add(r.key);else chosen.delete(r.key);update()};
  const btn=el('button','');btn.append(el('div',r.rank+'. '+r.path,'path'),el('small','得分 '+r.value+'　·　'+(r.start?'L'+r.start+'–'+r.end:'未截取')));
  btn.onclick=()=>show(r);row.append(check,btn);$('list').append(row);
  }
@@ -86,7 +89,7 @@ function switchTo(next){
  }
  update();
 }
-$('score').onclick=()=>switchTo('score');$('bm25').onclick=()=>switchTo('bm25');
+for(const key of ['score','single','bm25'])$(key).onclick=()=>switchTo(key);
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(md);$('status').textContent='已复制 Markdown'}catch{$('status').textContent='浏览器限制复制，请下载文件'}};
 $('save').onclick=()=>{const a=el('a','');a.download='context.md';a.href=URL.createObjectURL(new Blob([md],{type:'text/markdown'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
 switchTo('score');

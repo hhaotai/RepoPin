@@ -12,6 +12,8 @@ import warnings
 
 SKIP = {"venv", "env", "dist", "build", "node_modules", "__pycache__", "site-packages"}
 LIMIT = 512 * 1024
+DEFAULT = "hybrid"
+STRATEGIES = ("single", "multi", "learned", "hybrid")
 STOP = set("""a an above after all also am and are as at be been below but by can
 could def did do does else for from get had has have here how i if import in into
 is it its like line my of on or other out please py python return self should so

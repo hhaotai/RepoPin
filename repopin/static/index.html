@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="repopin" content="{{nonce}}">
+<title>RepoPin · 代码工作台</title>
+<link rel="stylesheet" href="/assets/app.css">
+<script defer src="/assets/vendor/cytoscape.min.js"></script>
+<script defer src="/assets/vendor/highlight.min.js"></script>
+<script defer src="/assets/app.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#a5f3c4"/><path d="M12 8 5 16l7 8m8-16 7 8-7 8" stroke="#123638" stroke-width="2.8" fill="none"/><circle cx="16" cy="16" r="3.6" fill="#156254"/></svg>RepoPin</div>
+  <b id="repo">正在连接</b><span id="branch" class="badge"></span>
+  <div class="push"></div>
+  <button id="quick" title="搜索文件、符号或文本">⌕　快速查找　<kbd>Ctrl K</kbd></button>
+  <button id="refresh">↻　刷新索引</button>
+  <span class="online">●　本机</span>
+</header>
+<div class="layout">
+<aside class="left">
+<section class="query">
+  <div class="bar"><h2>排查问题</h2><button id="history" class="muted">最近记录</button></div>
+  <textarea id="query" rows="5" maxlength="24000" spellcheck="false" placeholder="粘贴 Issue、错误栈、文件名或函数名…"></textarea>
+  <div class="bar"><select id="budget" aria-label="字符预算"><option value="2000">2k 字符</option><option value="6000" selected>6k 字符</option><option value="12000">12k 字符</option><option value="24000">24k 字符</option></select>
+  <select id="strategy" aria-label="片段策略"><option value="hybrid">主片段 + 补充</option><option value="single">原版单片段</option><option value="multi">多片段</option><option value="learned">学习排序</option></select></div>
+  <label class="toggle"><input id="scope" type="checkbox"> 只查本地有改动的文件</label>
+  <button id="locate" class="primary wide">定位代码　<kbd>Ctrl ↵</kbd></button>
+</section>
+<nav class="tabs" id="lists">
+  <button data-view="results" class="active">候选</button><button data-view="files">文件</button><button data-view="changes">改动</button>
+</nav>
+<div id="list" class="scroll"></div>
+<div class="footnote" id="summary"></div>
+</aside>
+<main>
+  <div class="topline">
+    <button id="back" title="上一次查看">←</button>
+    <strong class="path" id="path">浏览仓库</strong><span class="push"></span>
+    <button id="copyPath" class="subtle">复制位置</button>
+  </div>
+  <div class="modes"><nav class="tabs" id="views"><button data-view="ranges">片段</button><button data-view="source">源码</button><button data-view="graph">关系图</button><button data-view="diff">差异</button></nav>
+  <select id="jump" aria-label="跳转到定义"></select></div>
+  <div id="stage" class="scroll"></div>
+  <div id="actions" class="bar"><span id="selection">点击行号选取代码，Shift 连选</span><button id="pinSelection">＋ 加入证据</button></div>
+</main>
+<aside class="right">
+  <div class="bar"><h2>证据清单 <span id="count">0</span></h2><button class="muted" id="clear">清空</button></div>
+  <div class="bar"><div id="used">0 / 6,000 字符</div><button id="collect">收集候选</button></div>
+  <progress max="6000" value="0" id="meter"></progress>
+  <div id="pins" class="scroll"></div>
+  <div class="compose">
+    <label for="intent">交给编程助手</label>
+    <select id="intent" class="wide"><option value="debug">定位问题 · 最小修改</option><option value="review">审查改动 · 影响范围</option><option value="explain">接手项目 · 解释调用链</option><option value="raw">仅导出代码片段</option></select>
+    <button class="primary wide" id="copy">复制排查材料　↗</button>
+    <button class="wide" id="ask">AI 分析 · 先预览</button>
+    <div class="bar"><button id="preview">预览内容</button><button id="download">下载 Markdown</button></div>
+    <small>仅复制你选中的代码。分享前请检查敏感信息。</small>
+  </div>
+</aside>
+</div>
+<dialog id="dialog"><div class="bar"><h2 id="dialogTitle"></h2><button id="close" aria-label="关闭">✕</button></div><div id="dialogBody"></div></dialog>
+<div id="toast" role="status"></div>
+</body></html>

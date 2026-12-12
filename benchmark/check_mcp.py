@@ -14,7 +14,7 @@ async def run():
         async with ClientSession(read, write) as client:
             await client.initialize()
             names = {t.name for t in (await client.list_tools()).tools}
-            assert names == {"locate_issue", "check_citations"}
+            assert {"locate_issue", "check_citations"} <= names
             found = await client.call_tool("locate_issue", {
                 "issue": Path("demo/issue.txt").read_text(encoding="utf8")})
             assert not found.isError

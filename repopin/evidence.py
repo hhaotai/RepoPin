@@ -2,7 +2,7 @@
 from hashlib import sha256
 from pathlib import Path
 
-from .search import analyze, rank, sources
+from .search import DEFAULT, analyze, excerpts, rank, sources
 
 
 def validate_claims(generated, allowed_ids, *, max_claims=6, max_text_length=600):
@@ -24,27 +24,45 @@ def validate_claims(generated, allowed_ids, *, max_claims=6, max_text_length=600
 
 
 class Ledger:
-    def __init__(self, root: Path):
+    def __init__(self, root: Path, project=None):
         self.root = root.resolve(strict=True)
+        self.project = project
         self.records = {}
 
-    def locate(self, issue, budget=6000):
+    def remember(self, path, start, end, code):
+        digest = sha256(f"{path}\0{start}\0{end}\0{code}".encode()).hexdigest()[:16]
+        sid = "E-" + digest
+        self.records[sid] = dict(path=path, start=start, end=end, code=code)
+        return sid
+
+    def locate(self, issue, budget=6000, strategy=DEFAULT, changed=False):
         if not issue.strip() or len(issue) > 24000 or not 512 <= budget <= 24000:
             raise ValueError("Expected a 1–24000 character issue and 512–24000 character budget")
-        results = rank(analyze(sources(self.root), issue), budget=budget)
-        current = {}
+        self.records = {}
+        if self.project is not None:
+            self.project.refresh()
+            data = self.project.locate(issue, budget, strategy, changed)
+            for row in data["rows"]:
+                for part in row["spans"]:
+                    self.remember(row["path"], **part)
+            return dict(evidence=self.records.copy(), candidate_count=len(data["rows"]),
+                        strategy=strategy, links=data["links"][:12])
+        results = rank(analyze(sources(self.root), issue), budget=budget, strategy=strategy)
         for r in results:
-            if r["markdown"]:
-                sid = "E-" + sha256(r["markdown"].encode()).hexdigest()[:16]
-                current[sid] = {k: r[k] for k in ("path", "start", "end", "code")}
-        self.records = current
-        return {"evidence": current, "candidate_count": len(results)}
+            for part in excerpts(r):
+                self.remember(r["path"], part["start"], part["end"], part["code"])
+        return {"evidence": self.records.copy(), "candidate_count": len(results), "strategy": strategy}
 
     def check(self, claims):
         valid = validate_claims({"claims": claims}, self.records)
         # Re-check the current files, so edits cannot silently invalidate old citations.
         paths = {self.records[i]["path"] for c in valid for i in c["evidence_ids"]}
-        latest = {p: src.splitlines() for p, src in sources(self.root) if p in paths}
+        if self.project is not None:
+            from .project import candidates
+            latest = {p: f.read_text(encoding="utf-8-sig", errors="replace").splitlines()
+                      for p, f in candidates(self.root) if p in paths}
+        else:
+            latest = {p: src.splitlines() for p, src in sources(self.root) if p in paths}
         checked = []
         for claim in valid:
             refs = []
