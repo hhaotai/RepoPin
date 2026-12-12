@@ -380,7 +380,7 @@ document.addEventListener('keydown',event=>{
     if(event.key.toLowerCase()==='k'){event.preventDefault();quick();}
     if(event.key==='Enter'&&!$('dialog').open&&!$('workspace').hidden){event.preventDefault();$('locate').click();}
 });
-const statusLabel={unchanged:'原文一致',moved:'已重定位',changed:'内容变化',ambiguous:'多处匹配',unavailable:'当前不可见'};
+const statusLabel={unchanged:'原文一致',moved:'已重定位',changed:'内容变化',ambiguous:'原文无法唯一定位',unavailable:'当前不可见'};
 const kinds={fact:'观察',inference:'推断',rejected:'已排除'};
 function toPin(p){
     return {path:p.path,start:p.start,end:p.end,text:p.code,lang:p.lang,note:p.note};
@@ -389,6 +389,7 @@ function sourceEntry(p){
     const line=p.start||p.hint, label=statusLabel[p.status]+' · '+p.path+' L'+p.original.join('–');
     const item=entry(label,[p.potential_caller?'可能的调用方 · 待确认 '+p.symbol:'',
         (p.start&&p.start!==p.original[0]?'现位于 L'+line:''),
+        p.uncertain_prefix?'片段开头无法确认唯一，请核对所属函数':'',
         p.hint?'补查附近 L'+line:'',p.note].filter(Boolean).join(' · '),()=>{
         $('dialog').close();return navigate(p.path,'source',line);
     });

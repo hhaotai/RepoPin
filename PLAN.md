@@ -20,7 +20,13 @@
 
 **为什么会这样？** 旧版[入口](https://github.com/pytest-dev/pytest/blob/aa55975c7d3f6c9f6d7f68accc41bb7cadf0eb9a/src/_pytest/logging.py#L441-L443)调用 [reset](https://github.com/pytest-dev/pytest/blob/aa55975c7d3f6c9f6d7f68accc41bb7cadf0eb9a/src/_pytest/logging.py#L344-L346) 换了列表。[阶段开始时保存的引用](https://github.com/pytest-dev/pytest/blob/966d4fb3e4640de721f87e4190427975ea020c67/src/_pytest/logging.py#L700-L703) 仍指向旧列表。[两个读入口](https://github.com/pytest-dev/pytest/blob/966d4fb3e4640de721f87e4190427975ea020c67/src/_pytest/logging.py#L391-L412) 分别读阶段记录与当前 handler。新版[第 446 行](https://github.com/pytest-dev/pytest/blob/966d4fb3e4640de721f87e4190427975ea020c67/src/_pytest/logging.py#L444-L446) 改成调用[原地清空](https://github.com/pytest-dev/pytest/blob/966d4fb3e4640de721f87e4190427975ea020c67/src/_pytest/logging.py#L343-L349)，两个入口又能看到相同的变化。PR 中也有维护者合入的相应断言。此处没有运行 pytest。
 
-**改进和边界**。初次回放跳到旧第 441 行，展示了无关代码。现在完整片段匹配失败时，若至少三行的片段在新文件中仍有唯一的前两行组合，就从那里寻找首个差异。它只提供导航提示，可能指错位置。C 的漏报仍存在。这个单文件案例不证明跨文件理解，也不适用于[整数表达式求解](docs/CONDITIONS.md)。
+**改进和边界**。初次回放跳到旧第 441 行，展示了无关代码。现在完整片段匹配失败时，若至少三行的片段在新旧文件中都有唯一的前两行组合，就从那里寻找首个差异。它只提供导航提示，可能指错位置。C 的漏报仍存在。这个单文件案例不证明跨文件理解，也不适用于[整数表达式求解](docs/CONDITIONS.md)。
+
+## 复核定位的补充案例
+
+在 [RepoPin 自身的回放](demo/self_review.py) 中，旧版只核对新文件里的前两行是否唯一。若旧文件有两个函数共用这个开头，删除其中一个就可能把复核引向另一个。当前版本同时记录开头在原文件中是否唯一。新旧两边都唯一时才用它修正位置。开头有匹配但无法确认唯一性时，包括缺少该字段的历史记录，会提示人工确认。完整片段的唯一匹配仍可重定位。前两行也找不到时，原行号依然只用作附近线索。
+
+一次同题对照中，两份 Codex 补丁都找到了风险，也都移除了按开头重定位的能力。带提示的一份还取消了所有完整片段未匹配时的行号提示。两份原始 diff 均通过静态应用检查，未直接合并。这个结果不足以证明复核提示能提高编码质量。演示只比较给定源码时提示对答案的影响，无法衡量找回遗忘任务的价值。
 
 ## 只验证一个改进
 

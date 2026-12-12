@@ -63,9 +63,11 @@ def anchor(project, item):
     if code != item.get("code", item.get("text")) or not code.strip():
         raise ValueError(f"Empty or stale evidence at {path}:{start}. Read the current source again.")
     needle = fingerprints(lines)
-    unique = len(occurrences(fingerprints(doc.lines), needle)) == 1
+    document = fingerprints(doc.lines)
+    unique = len(occurrences(document, needle)) == 1
+    prefix_unique = len(lines) >= 3 and len(occurrences(document, needle[:64])) == 1
     return dict(path=path, start=start, end=end, file_hash=doc.digest, lines=needle.hex(),
-                unique=unique, note=short(item.get("note", "")))
+                unique=unique, prefix_unique=prefix_unique, note=short(item.get("note", "")))
 
 
 def inspect(project, saved, cache=None):
@@ -85,13 +87,15 @@ def inspect(project, saved, cache=None):
         current = cache[path]
         matches = occurrences(current, needle)
         if len(matches) > 1 or (matches and not saved["unique"]):
-            return dict(result, status="ambiguous", candidates=matches, hint=matches[0])
+            return dict(result, status="ambiguous", candidates=matches)
         if not matches:
-            # A preceding edit may have shifted the whole block. A unique
-            # surviving prefix can improve navigation, never validate a claim.
+            # Deleting a sibling can make an originally shared prefix unique.
+            # Older records cannot establish uniqueness in the original file.
             if width >= 3:
                 prefix = occurrences(current, needle[:64])
-                if len(prefix) == 1:
+                if prefix:
+                    if len(prefix) != 1 or not saved.get("prefix_unique"):
+                        return dict(result, status="changed", uncertain_prefix=True)
                     start = prefix[0]
             offset = 0
             while offset < width:
@@ -211,6 +215,9 @@ def review(payload, evidence):
             actions.append(dict(tool="follow_reference", args=dict(path=ref["path"], line=ref["hint"]),
                                 evidence_id=key, reason="possible_caller_changed" if ref.get("potential_caller")
                                 else ref["status"]))
+        elif ref["status"] == "ambiguous" or ref.get("uncertain_prefix"):
+            actions.append(dict(action="disambiguate_source", path=ref["path"], evidence_id=key,
+                                candidates=ref.get("candidates", [])))
         else:
             actions.append(dict(action="locate_missing_source", path=ref["path"], evidence_id=key))
     if not actions:

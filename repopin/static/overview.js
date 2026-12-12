@@ -98,7 +98,7 @@ function share(tasks){
     const format=useMcp=>[intro,useMcp?
         '使用本机 RepoPin MCP。逐项调用 resume_task，按 actions 补查，使用 check_citations 核对。未经确认不要改写记录。':
         '请在当前仓库中重新读取相关代码，行号仅为补查建议。',...tasks.map(t=>{
-        const sources=Object.values(t.sources).map(r=>r.path+(r.start?' L'+r.start+'–'+r.end:r.hint?' 复核 L'+r.hint:' 当前不可见'));
+        const sources=Object.values(t.sources).map(r=>r.path+(r.start?' L'+r.start+'–'+r.end:r.hint?' 复核 L'+r.hint:r.status==='unavailable'?' 当前不可见':' 请核对所属函数'));
         return ['## '+t.title,useMcp?'任务 '+t.task_id+' · r'+t.revision:'',sources.join('、'),
             ...t.affected.map(r=>'- 旧判断（待复核） '+r.text+(r.local_check?'\n  '+localResult(r)+' 仅限整数赋值，未证明整个结论。':'')),
             t.question?'待确认　'+t.question:'',t.next_step?'上次计划　'+t.next_step:''].filter(Boolean).join('\n');
@@ -163,7 +163,7 @@ function locationCard(loc){
             row.append(node('span',n),text);pre.append(row);
         });
         card.append(pre);
-    }else card.append(node('p','当前索引中找不到这个文件。'));
+    }else card.append(node('p',loc.line?'打开文件查看附近代码。':'文件不可用或无法唯一定位，请查看任务中的原始引用。'));
     const foot=node('div','','spot-foot');
     foot.append(icon('impact'),node('span','关联 '+loc.tasks.length+' 个任务'));
     if(loc.line)foot.append(btn('打开源码',()=>navigate(loc.path,'source',loc.line)));

@@ -19,6 +19,12 @@ repopin-agent install codex
 
 安装后客户端会把每次提交的问题交给本地 RepoPin 匹配。它会提示助手保留值得复用的诊断，或提醒它核对有变化的依据。实际保存与复核取决于助手和权限。不会导入旧聊天，首次没有历史判断。仅在支持 MCP 工具钩子的客户端生效。[适用版本、数据范围与卸载](docs/AGENT_CLIENTS.md)
 
+### 亲手试一题 · 让 Codex 修 RepoPin 自己
+
+在完整 Git 克隆中双击 Windows 的 [TryRepoPin.cmd](TryRepoPin.cmd)，或执行 `python -m demo.self_review --interactive`。先看本地回放，可自行换问题。只有选择 1 或 2 才会用已登录的 Codex CLI 额度。两者都收到同一段公开源码和人工重建的旧笔记，2 额外收到本地复核提示。演示显式传入提示，独立于客户端自动触发。临时目录用完清理。
+
+题目来自 [RepoPin 的历史实现](https://github.com/hhaotai/RepoPin/blob/7a74c857b2c3fd2820b96ad11e2672d27241b7c0/repopin/memory.py#L56-L106)。两段代码开头相同，删掉其中一段后，另一段就成了唯一匹配。你会怎样避免跳错函数，同时让确实移动过的代码仍能定位？[查看当前处理方式](PLAN.md#复核定位的补充案例)
+
 ### 用 pytest 的一次真实修复看看哪里会漏报
 
 在这个仓库根目录运行 `python -m demo.pytest_handoff`。需要 Python 3.10+ 和 GitHub 网络访问。脚本读取两份固定版本的源码，无需模型，不运行下载的代码。
