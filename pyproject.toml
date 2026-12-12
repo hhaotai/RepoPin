@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "repopin"
-version = "0.4.0"
+version = "0.5.0"
 requires-python = ">=3.10"
 description = "Local code investigation, repository navigation and evidence packs for coding agents"
 dependencies = []
@@ -28,6 +28,7 @@ bench = ["scikit-learn==1.7.2", "duckdb==2.0.1"]
 repopin = "repopin.__main__:main"
 repopin-mcp = "repopin.server:main"
 repopin-ui = "repopin.workbench:main"
+repopin-agent = "repopin.agent:main"
 
 [tool.setuptools]
 packages = ["repopin"]

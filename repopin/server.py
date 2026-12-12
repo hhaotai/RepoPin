@@ -89,13 +89,16 @@ def main():
     @server.tool()
     def list_tasks() -> dict[str, Any]:
         """List saved investigations in this worktree. Use resume_task to switch."""
-        return tasks.list()
+        with project.lock:
+            project.refresh()
+            return tasks.list()
 
     @server.tool()
     def watch_claim(claim: str, locations: list[str], title: str = "") -> dict[str, Any]:
         """On request, remember ONE conclusion and its current source lines in one call.
         Use 1–12 repo-relative references like src/app.py:20-26 or lib/a.ts#L5-L9.
-        Include relevant callers. No transcript or secrets. This is a new baseline, not proof
+        Include relevant callers. Up to 8 extra static call-site hints are watched, not proven.
+        No transcript or secrets. This is a new baseline, not proof
         the claim was correct when originally written. Later use review_impact without a task ID.
         """
         with project.lock:
@@ -141,6 +144,7 @@ def main():
         Review actions first. Never reuse a review finding. Use evidence.current_id to cite
         or save intact sources. For changed ones read again. Up to code_budget characters
         of intact sources included once per covered range. 0 folds all, include_code returns all.
+        P-... IDs are possible callers only. Inspect them before accepting any dependency.
         Use revise_task for a small correction with the same dependency graph.
         """
         with project.lock:
@@ -173,7 +177,8 @@ def main():
         rewrites maps EVERY review finding ID (including downstream ones) to its revised text.
         Phrase predictions conditionally. Code alone cannot prove an actual runtime outcome.
         Use {} for no changes. Intact evidence and other notes survive. For new dependencies,
-        use save_checkpoint instead. Requires the latest revision. Changed source notes are dropped.
+        use save_checkpoint instead. Replacing a P-... ID explicitly accepts that caller as evidence.
+        Requires the latest revision. Changed source notes are dropped.
         """
         with project.lock:
             current = tasks.resume(task_id, revision)
@@ -199,10 +204,11 @@ def main():
             for row in rows:
                 row["text"] = rewrites.get(row["id"], row["text"])
                 row["evidence_ids"] = [mapping[i] for i in row["evidence_ids"]]
-            return tasks.save(current["title"], selected, rows,
+            title = rows[0]["text"].strip().splitlines()[0][:80] if current["auto_title"] and rows[0]["text"].strip() else current["title"]
+            return tasks.save(title, selected, rows,
                               current["question"] if question is None else question,
                               current["next_step"] if next_step is None else next_step,
-                              task_id, revision)
+                              task_id, revision, watch=current["watch"], auto_title=current["auto_title"])
 
     server.run(transport="stdio")
 

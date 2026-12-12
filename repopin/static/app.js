@@ -387,7 +387,8 @@ function toPin(p){
 }
 function sourceEntry(p){
     const line=p.start||p.hint, label=statusLabel[p.status]+' · '+p.path+' L'+p.original.join('–');
-    const item=entry(label,[(p.start&&p.start!==p.original[0]?'现位于 L'+line:''),
+    const item=entry(label,[p.potential_caller?'可能的调用方 · 待确认 '+p.symbol:'',
+        (p.start&&p.start!==p.original[0]?'现位于 L'+line:''),
         p.hint?'补查附近 L'+line:'',p.note].filter(Boolean).join(' · '),()=>{
         $('dialog').close();return navigate(p.path,'source',line);
     });
@@ -397,7 +398,7 @@ function sourceEntry(p){
 }
 function report(data){
     $('returnTask').hidden=true;
-    const address=v=>(v.head?.slice(0,8)||'本地')+' / '+v.indexed.slice(0,10);
+    const address=v=>(v.branch?v.branch+' · ':'')+(v.head?.slice(0,8)||'本地')+' / '+v.indexed.slice(0,10);
     const content=node('section','','handoff');
     const heading=data.affected_sources?'有 '+data.affected_sources+' 处依据需补查':'已记录的依据仍可定位';
     const version=address(data.saved)+' → '+address(data.current);
@@ -443,7 +444,8 @@ async function taskList(){
     if(!tasks.length)out.append(node('p','选取一段源码，点右侧「保存排查进度」。之后在同一目录打开 MCP 或 VS Code 就能继续。'));
     for(const task of tasks){
         const row=node('div','','bar');
-        row.append(entry(task.title,'r'+task.revision+' · '+new Date(task.updated).toLocaleString()+' · '+task.task_id,()=>resume(task)));
+        row.append(entry(task.title,(task.saved_branch?'保存于 '+task.saved_branch+' · ':'')+
+            'r'+task.revision+' · '+new Date(task.updated).toLocaleString()+' · '+task.task_id,()=>resume(task)));
         if(task.revision>1)row.append(btn('历史',()=>{
             const rev=Number(prompt('输入版本号 1–'+task.revision));
             if(Number.isInteger(rev)&&rev>0&&rev<=task.revision)return resume(task,rev);

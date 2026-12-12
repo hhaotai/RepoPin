@@ -4,11 +4,25 @@
 
 Local investigation memory for coding agents. Resume across sessions, trace stale conclusions to changed lines and keep source-backed notes in your own workspace.
 
-**v0.4 开发预览** · [任务恢复与接口](docs/HANDOFF.md) · [工作台](docs/WORKBENCH.md) · [VS Code](editors/vscode/README.md) · [开源集成与架构](docs/INTEGRATIONS.md) · [实验边界](benchmark/protocol.md)
+**v0.5 开发预览** · [接入 Codex / Claude Code](docs/AGENT_CLIENTS.md) · [任务恢复与接口](docs/HANDOFF.md) · [工作台](docs/WORKBENCH.md) · [VS Code](editors/vscode/README.md) · [开源集成](docs/INTEGRATIONS.md)
 
 ![一行改动影响两个任务，三条历史判断等待复核](demo/impact.png)
 
 ### 如果你已经在用编程助手
+
+在 RepoPin 根目录创建并激活 Python 3.10+ 虚拟环境，执行 `python -m pip install ".[mcp]"`。进入你实际开发的仓库，按需执行下面任意一行。需要对应客户端已经安装。
+
+```shell
+repopin-agent codex
+repopin-agent claude
+repopin-agent impact
+```
+
+前两行只给新开的 CLI 会话接入 RepoPin，最后一行在本地终端列出待复核位置。Windows 也可以把项目目录拖到 [StartCodex.cmd](StartCodex.cmd) 或 [StartClaude.cmd](StartClaude.cmd)，使用 RepoPin 根目录下的 `.venv`。**同目录跨分支共用任务，另一个 worktree 或克隆默认隔离。** 首次使用没有历史记录，需先保存一条判断。
+
+> 请用 RepoPin 的 watch_claim 记住刚才的结论和关键调用方，标题写成稳定的问题名。下次我要求继续时，用 review_impact 查看哪些依据变过。
+
+如果偏好可视化操作，使用工作台。
 
 1. 工作台点「跟踪判断」，粘贴如「运费按用券前金额计算，见 checkout.py:5-8 和 pricing.py:11-12」。核对源码再保存。已连接 MCP 的助手可直接调用 `watch_claim`。
 2. 代码变化后打开「变更影响」或调用 `review_impact`。无需回忆任务编号，按共享的补查位置查看当前源码与受影响的旧判断。

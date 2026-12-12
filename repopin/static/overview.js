@@ -114,7 +114,8 @@ function taskCard(task){
     card.append(head);
     const chain=node('div','','chain');
     for(const r of task.affected){
-        const row=node('div','','claim'), tag=node('span',r.reason_path.length>2?'间接影响':'直接影响');
+        const possible=task.sources[r.reason_path.at(-1)]?.potential_caller;
+        const row=node('div','','claim'), tag=node('span',possible?'疑似关联':r.reason_path.length>2?'间接影响':'直接影响');
         const path=affectedBy(r,task);
         tag.title=r.reason_path.slice(0,-1).join(' → ')+' → '+path;
         const body=node('div',r.text);
@@ -129,7 +130,9 @@ function taskCard(task){
     const origin=action(where,'route',()=>navigate(ref.path,'source',ref.hint),'origin');
     origin.disabled=!ref.hint;
     const open=btn('查看任务',()=>resume(task),'open-task');open.append(icon('arrow',15));
-    foot.append(origin,node('span','','push'),open);
+    foot.append(origin);
+    if(task.saved_branch)foot.append(node('small','保存于 '+task.saved_branch));
+    foot.append(node('span','','push'),open);
     card.append(foot);return card;
 }
 function locationCard(loc){
@@ -186,7 +189,8 @@ function drawImpact(data){
         const others=all.filter(t=>!needsReview(t));
         if(others.length){
             left.append(heading('其他任务',others.length));
-            for(const task of others)left.append(entry(task.title,'原文可定位 · r'+task.revision,()=>resume(task)));
+            for(const task of others)left.append(entry(task.title,'原文可定位 · r'+task.revision+
+                (task.saved_branch?' · 保存于 '+task.saved_branch:''),()=>resume(task)));
         }
         if(data.locations.length){
             side.append(heading('补查位置',data.locations.length));
