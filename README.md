@@ -1,10 +1,10 @@
 # RepoPin
 
-**从报错找到代码，把排查依据交给同事或编程助手。** 选中一条异常，跳到候选位置，沿符号关系查看相关文件，对照 Git 改动，挑出关键代码并保留行号。
+**代码变了，AI 上次的判断还成立吗？** RepoPin 让你把一次排查保存为带源码出处的任务。下次打开工作台、VS Code 或换一个 MCP 助手，可以先看哪些依据变了、哪些判断受影响，再跳到最值得补读的那一行。
 
-Local code investigation for developers and coding agents. Follow references, inspect diffs, and build a focused context pack with source ranges.
+Local investigation memory for coding agents. Resume across sessions, trace stale conclusions to changed lines and keep source-backed notes in your own workspace.
 
-**v0.2 开发预览** · [工作台使用指南](docs/WORKBENCH.md) · [VS Code 扩展](editors/vscode/README.md) · [开源集成与架构](docs/INTEGRATIONS.md) · [实验边界](benchmark/protocol.md)
+**v0.3 开发预览** · [任务恢复与接口](docs/HANDOFF.md) · [工作台](docs/WORKBENCH.md) · [VS Code](editors/vscode/README.md) · [开源集成与架构](docs/INTEGRATIONS.md) · [实验边界](benchmark/protocol.md)
 
 ## 先用一个例子
 
@@ -15,10 +15,20 @@ Local code investigation for developers and coding agents. Follow references, in
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install ".[ui,languages,mcp]"
-.\Demo.cmd
+.\Handoff.cmd
 ```
 
-点「试试优惠券排查」。换成自己的项目，可以直接把目录拖到 `RepoPin.cmd`。其他系统在激活虚拟环境后执行 `python -m pip install ".[ui,languages,mcp]"`，再执行 `repopin-ui /path/to/repo`。
+点「继续任务」，选 **19 元订单**。演示脚本用真实 MCP 接口预先保存两项排查，关闭第一个会话，再在临时副本中只改一行结账逻辑。无需模型或密钥。其他系统在安装相同依赖后执行 `python -m demo.handoff`。
+
+|恢复时的判断|复核结果|原因|
+|---|---|---|
+|定价函数可能返回 −11 元|出处一致|`pricing.py` 未变|
+|网关拒绝负金额|出处一致|`payments.py` 未变|
+|网关收到 −3 元，所以会抛错|两步推断均待复核|`checkout.py` 第 8 行对商品小计加了零下限|
+
+点击待补查的位置。按新代码静态推导，应付金额是 0 元商品款加 8 元运费。券能否抵扣运费仍需业务确认。[查看推断依赖和接手步骤](docs/HANDOFF.md)。
+
+想自己从头排查，可打开 `Demo.cmd`，点「试试优惠券排查」。换成自己的项目，直接把目录拖到 `RepoPin.cmd` 或执行 `repopin-ui /path/to/repo`。
 
 |工作方式|入口|
 |---|---|
@@ -81,7 +91,9 @@ Windows 的可执行文件位于虚拟环境的 `Scripts/repopin-mcp.exe`。示�
 
 还可以用 `find_symbol` 搜索定义和精确文本，用 `follow_reference` 沿已有路径读取附近行并生成可引用的 ID，用 `working_changes` 查看本地改动。
 
-`locate_issue` 返回候选片段和根据路径、行号、内容计算的 ID。每次查询替换上次记录。`check_citations` 接收 `claims` 数组，元素形如 `{"text":"支付层拒绝负数","evidence_ids":["E-…"]}`。它重新检查引用的代码行，拒绝伪造、过期和空引用。通过检查仅说明来源可追溯，结论仍可能错。客户端可能将片段发送给其模型供应商，请遵守仓库的数据授权范围。
+`locate_issue` 返回候选片段和按路径、行号、内容计算的 ID。会话保留最近 200 个编号，`new_investigation` 和 `resume_task` 会切换临时证据集。`check_citations` 接收 `claims` 数组，元素形如 `{"text":"支付层拒绝负数","evidence_ids":["E-…"]}`。它重新检查引用的代码行，拒绝未知、过期和空引用。通过检查仅说明来源可追溯，结论仍可能错。
+
+让助手用 `save_checkpoint` 保存选中的证据和判断依赖。下一次用 `list_tasks`、`resume_task` 继续。任务保存在本机，连接同一目录的 MCP 客户端能读取任务和源码，并可能发送给其模型供应商。只接入可信客户端。[存储位置、删除与隐私](docs/HANDOFF.md)
 
 ### 可选的查询扩展
 

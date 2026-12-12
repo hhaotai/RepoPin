@@ -10,6 +10,8 @@ import time
 import webbrowser
 
 from .assistant import Assistant
+from .memory import Tasks, anchor, inspect
+from .evidence import Ledger
 from .project import Project
 from .search import DEFAULT, STRATEGIES
 
@@ -26,6 +28,7 @@ def create_app(project, port, assistant=None):
     from starlette.concurrency import run_in_threadpool
 
     nonce = secrets.token_urlsafe(32)
+    tasks = Tasks(project)
     host = f"127.0.0.1:{port}"
     index = (STATIC / "index.html").read_text(encoding="utf8").replace("{{nonce}}", nonce)
 
@@ -43,9 +46,34 @@ def create_app(project, port, assistant=None):
             if method == "state":
                 return dict(project.summary(), ai=assistant.description() if assistant else None)
             if method == "refresh":
-                return dict(project.refresh(), ai=assistant.description() if assistant else None)
+                items = body.get("items", [])
+                if len(items) > 32 or (items and body.get("generation") != project.generation):
+                    raise ValueError("请先导出当前材料，重新加载页面后继续")
+                before = [anchor(project, item) for item in items]
+                result = project.refresh(verify=True)
+                return dict(result, ai=assistant.description() if assistant else None,
+                            rechecked=[inspect(project, item) for item in before])
+            if method == "tasks":
+                return tasks.list()
+            if method == "resume":
+                result = tasks.resume(body["task_id"], body.get("revision", 0))
+                return dict(result, index=dict(project.summary(), ai=assistant.description() if assistant else None))
+            if method == "delete":
+                return tasks.delete(body["task_id"], body["revision"])
             if body.get("generation") != project.generation:
                 raise ValueError("索引已更新，请刷新页面")
+            if method == "save":
+                ledger = Ledger(project.root, project)
+                selected, findings = {}, []
+                for item in body["items"]:
+                    key = ledger.remember(item["path"], item["start"], item["end"], item["text"])
+                    selected[key] = item
+                if body.get("conclusion", "").strip():
+                    findings.append(dict(id="summary", kind="inference", text=body["conclusion"],
+                                         evidence_ids=list(selected)))
+                result = tasks.save(body["title"], selected, findings, body["question"], body["next_step"],
+                                    body.get("task_id", ""), body.get("revision", 0))
+                return dict(result, generation=project.generation)
             if method in {"prepare", "answer"}:
                 if assistant is None:
                     raise ValueError("当前未启用模型接入")

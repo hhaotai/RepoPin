@@ -32,26 +32,31 @@ class Ledger:
     def remember(self, path, start, end, code):
         digest = sha256(f"{path}\0{start}\0{end}\0{code}".encode()).hexdigest()[:16]
         sid = "E-" + digest
+        self.records.pop(sid, None)
         self.records[sid] = dict(path=path, start=start, end=end, code=code)
+        while len(self.records) > 200:
+            self.records.pop(next(iter(self.records)))
         return sid
 
     def locate(self, issue, budget=6000, strategy=DEFAULT, changed=False):
         if not issue.strip() or len(issue) > 24000 or not 512 <= budget <= 24000:
             raise ValueError("Expected a 1–24000 character issue and 512–24000 character budget")
-        self.records = {}
+        batch = {}
         if self.project is not None:
             self.project.refresh()
             data = self.project.locate(issue, budget, strategy, changed)
             for row in data["rows"]:
                 for part in row["spans"]:
-                    self.remember(row["path"], **part)
-            return dict(evidence=self.records.copy(), candidate_count=len(data["rows"]),
+                    sid = self.remember(row["path"], **part)
+                    batch[sid] = self.records[sid]
+            return dict(evidence=batch, candidate_count=len(data["rows"]),
                         strategy=strategy, links=data["links"][:12])
         results = rank(analyze(sources(self.root), issue), budget=budget, strategy=strategy)
         for r in results:
             for part in excerpts(r):
-                self.remember(r["path"], part["start"], part["end"], part["code"])
-        return {"evidence": self.records.copy(), "candidate_count": len(results), "strategy": strategy}
+                sid = self.remember(r["path"], part["start"], part["end"], part["code"])
+                batch[sid] = self.records[sid]
+        return {"evidence": batch, "candidate_count": len(results), "strategy": strategy}
 
     def check(self, claims):
         valid = validate_claims({"claims": claims}, self.records)
@@ -73,4 +78,6 @@ class Ledger:
                     raise ValueError("Stale evidence. Run locate_issue again.")
                 refs.append(f"{path}:L{start}-L{end}")
             checked.append({"text": claim["text"], "sources": refs})
-        return {"citations": checked, "scope": "IDs and source lines only. Claims may still be wrong."}
+        return {"citations": checked, "runtime_verified": False,
+                "scope": "IDs and source lines only. Claims may still be wrong. "
+                         "Report predicted behavior conditionally, never as an observed outcome."}

@@ -4,13 +4,14 @@
   "publisher": "hhaotai",
   "description": "Locate an error in your workspace, jump to relevant lines and copy selected context.",
   "repository": {"type": "git", "url": "https://github.com/hhaotai/RepoPin.git"},
-  "version": "0.2.0",
+  "version": "0.3.0",
   "engines": {"vscode": "^1.85.0"},
   "categories": ["Other"],
   "main": "./extension.js",
   "capabilities": {"untrustedWorkspaces": {"supported": false}, "virtualWorkspaces": {"supported": false}},
   "contributes": {
     "commands": [
+      {"command": "repopin.resume", "title": "RepoPin: 继续排查任务"},
       {"command": "repopin.locate", "title": "RepoPin: 定位选中的报错", "icon": "$(search)"},
       {"command": "repopin.clipboard", "title": "RepoPin: 从剪贴板定位报错"},
       {"command": "repopin.changed", "title": "RepoPin: 在本地改动中定位"},

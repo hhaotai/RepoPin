@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id);
 const nonce = document.querySelector('meta[name="repopin"]').content;
 const state = {index:null, results:[], history:[], pins:[], trail:[], doc:null, list:'results',
-    view:'ranges', selection:null, issue:'', chart:null, navigation:0, lookup:0};
+    view:'ranges', selection:null, issue:'', chart:null, navigation:0, lookup:0, task:null};
 const labels = {debug:'先解释故障现象和可能根因，区分代码事实与假设，再给出最小修改方案及需要补充的信息。',
     review:'对照工作区差异审查行为变化，列出可能受影响的函数、边界情况和建议。',
     explain:'按调用或数据流解释代码职责，并指出哪些依赖仍需要追踪。'};
@@ -22,7 +22,12 @@ function notice(text){
     clearTimeout(toastTimer); $('toast').textContent=text;
     toastTimer=setTimeout(()=>$('toast').textContent='',3800);
 }
-function fail(error){notice(error.message||'操作失败');}
+function fail(error){
+    if($('dialog').open){
+        $('dialogBody').querySelector('.problem')?.remove();
+        $('dialogBody').prepend(node('p',error.message,'problem'));
+    }else notice(error.message||'操作失败');
+}
 async function api(name, data={}){
     const response=await fetch('/api/'+name,{method:'POST',headers:{'Content-Type':'application/json',
         'X-RepoPin':nonce},body:JSON.stringify({generation:state.index?.generation,...data})});
@@ -60,23 +65,37 @@ function welcome(){
         $('query').value='19 元订单用 30 元券，checkout 调用 apply_coupon 后出现负金额。\nFile "payments.py", line 4, in charge\nValueError: negative payable amount';
         return search();
     },'primary'));
-    box.append(btn('搜索符号或文件',quick),btn('查看本地改动',()=>list('changes')));
+    box.append(btn('继续上次排查',taskList),btn('搜索符号或文件',quick),btn('查看本地改动',()=>list('changes')));
     box.append(node('p','已索引 '+state.index.files.length+' 个文件 · '+state.index.symbols+' 个定义 · '+state.index.edges+' 条引用线索'));
     const languages=Object.entries(state.index.languages).map(([s,n])=>s+' '+n);
     box.append(node('small',languages.join('　·　')));
     $('stage').replaceChildren(box);selection();
 }
+function resetIndex(index){
+    state.navigation++;state.index=index;state.results=[];state.trail=[];
+    $('returnTask').hidden=true;
+    $('repo').textContent=index.repo;$('branch').textContent=index.branch?'⎇ '+index.branch:'';
+    $('summary').textContent=index.files.length+' 文件 · '+index.engine+' · 只读快照'+(index.limited?' · 已到索引上限':'');
+    $('scope').disabled=!Object.keys(index.changes).length;$('scope').checked=false;
+    welcome();list('files');pins();
+}
 async function load(refresh=false){
-    if(refresh&&state.pins.length&&!confirm('刷新会清空已选片段，以免混用两个版本。继续吗？'))return;
+    if(refresh && state.pins.some(p=>!p.start))return notice('请先导出并移除差异，刷新仅复核源码片段。');
     $('refresh').disabled=true;
     try{
-        const index=await api(refresh?'refresh':'state');
-        state.navigation++;state.index=index;state.pins=[];state.results=[];state.trail=[];state.issue='';
-        $('repo').textContent=index.repo;$('branch').textContent=index.branch?'⎇ '+index.branch:'';
-        $('summary').textContent=index.files.length+' 文件 · '+index.engine+' · 只读快照'+(index.limited?' · 已到索引上限':'');
-        $('scope').disabled=!Object.keys(index.changes).length;$('scope').checked=false;
-        welcome();list('files');pins();
-        if(refresh)notice('已刷新项目索引');
+        const historyText=evidence();
+        const index=await api(refresh?'refresh':'state',{items:state.pins});
+        if(refresh){
+            const changed=index.rechecked.filter(p=>!p.code);
+            state.pins=index.rechecked.filter(p=>p.code).map(toPin);
+            if(changed.length)modal('已变化 · 请重新选取',node('p','以下历史片段已移出当前清单。关闭前可复制旧记录。'),
+                btn('复制历史材料',()=>copy(historyText)),...changed.map(sourceEntry));
+        }
+        resetIndex(index);
+        if(refresh){
+            state.task=null;
+            notice('已刷新索引，保留 '+state.pins.length+' 段可定位的源码。可从「继续任务」复核旧判断。');
+        }
     }finally{$('refresh').disabled=false;}
 }
 function list(mode){
@@ -169,8 +188,8 @@ function graph(doc){
                 {selector:'edge.reference',style:{'line-style':'dashed'}}]});
         state.chart.on('tap','node',e=>navigate(e.target.id(),'source').catch(fail));
     }else target.remove();
-    for(const e of edges)$('stage').append(entry(e.symbol,e.source+' → '+e.target+':'+e.line,
-        ()=>navigate(e.target,'source',e.line)));
+    for(const e of edges)$('stage').append(entry(e.symbol,e.source+':'+e.source_line+' → '+e.target+':'+e.target_line,
+        ()=>e.target===doc.path?navigate(e.source,'source',e.source_line):navigate(e.target,'source',e.target_line)));
 }
 async function navigate(path,view='source',line=null,remember=true){
     const id=++state.navigation;
@@ -183,6 +202,7 @@ async function navigate(path,view='source',line=null,remember=true){
     if(remember&&state.doc)state.trail.push([state.doc.path,state.view,state.selection?.start]);
     state.chart?.destroy();state.chart=null;state.doc=info;state.view=view;state.selection=null;
     $('path').textContent=path;$('copyPath').disabled=false;$('back').disabled=!state.trail.length;
+    $('returnTask').hidden=!state.task?.findings;
     list(state.list);controls('views',view);
     for(const b of $('views').children)b.disabled=b.dataset.view==='ranges'?!row?.spans.length:
         b.dataset.view==='diff'?!state.index.changes[path]:false;
@@ -198,7 +218,7 @@ async function navigate(path,view='source',line=null,remember=true){
         for(const e of info.links.slice(0,6)){
             const forward=e.source===path, next=forward?e.target:e.source;
             reason.append(btn((forward?'→ ':'← ')+next.split('/').pop()+' · '+e.symbol,
-                ()=>navigate(next,'source',forward?e.line:null)));
+                ()=>navigate(next,'source',forward?e.target_line:e.source_line)));
         }
         stage.append(reason);
         for(const s of row.spans)stage.append(card(s.code,s.start,info.lang,row.frame));
@@ -248,6 +268,7 @@ function meter(){
     $('ask').textContent=state.index?.ai?'AI 分析 · 先预览':'如何接入本地模型？';
 }
 function pins(){
+    $('saveTask').disabled=!state.pins.length;
     const box=$('pins');box.replaceChildren();$('count').textContent=state.pins.length;
     $('collect').disabled=!state.results.length;
     state.pins.forEach((p,i)=>{
@@ -357,4 +378,112 @@ document.addEventListener('keydown',event=>{
     if(event.key.toLowerCase()==='k'){event.preventDefault();quick();}
     if(event.key==='Enter'&&!$('dialog').open){event.preventDefault();$('locate').click();}
 });
+const statusLabel={unchanged:'原文一致',moved:'已重定位',changed:'内容变化',ambiguous:'多处匹配',unavailable:'当前不可见'};
+const kinds={fact:'观察',inference:'推断',rejected:'已排除'};
+function toPin(p){
+    return {path:p.path,start:p.start,end:p.end,text:p.code,lang:p.lang,note:p.note};
+}
+function sourceEntry(p){
+    const line=p.start||p.hint, label=statusLabel[p.status]+' · '+p.path+' L'+p.original.join('–');
+    const item=entry(label,[(p.start&&p.start!==p.original[0]?'现位于 L'+line:''),
+        p.hint?'补查附近 L'+line:'',p.note].filter(Boolean).join(' · '),()=>{
+        $('dialog').close();return navigate(p.path,'source',line);
+    });
+    item.disabled=!line;
+    if(!p.code)item.classList.add('problem');
+    return item;
+}
+function report(data){
+    $('returnTask').hidden=true;
+    const address=v=>(v.head?.slice(0,8)||'本地')+' / '+v.indexed.slice(0,10);
+    const content=node('section','','handoff');
+    const heading=data.affected_sources?'有 '+data.affected_sources+' 处依据需补查':'已记录的依据仍可定位';
+    const version=address(data.saved)+' → '+address(data.current);
+    const lines=['# '+data.title,'静态源码复核 · 无运行记录','任务 '+data.task_id+' · r'+data.revision,version,heading];
+    content.append(node('div','REPOPIN   /   '+data.task_id+'   /   r'+data.revision,'eyebrow'),
+        node('h1',data.title),node('small','静态源码复核 · 无运行记录 · '+version),
+        node('h2',heading+' · '+data.review_count+' 条判断待复核',data.affected_sources?'problem':''));
+    const refs=Object.entries(data.evidence).sort((a,b)=>Number(!!a[1].code)-Number(!!b[1].code));
+    for(const [id,p] of refs){
+        content.append(sourceEntry(p));
+        lines.push('- '+id+' · '+statusLabel[p.status]+' · '+p.path+' L'+p.original.join('–')+
+            (p.start?' → L'+p.start+'–'+p.end:'')+(p.note?' · '+p.note:''));
+    }
+    for(const row of data.findings){
+        const pending=row.status==='review';
+        const label=kinds[row.kind]+' · '+(pending?'待复核':'原文可定位');
+        const reason=pending?'  ←  '+row.reason_path.map(k=>data.evidence[k]?.path||k).join(' → '):'';
+        const item=node('p','',pending?'problem':'');
+        item.append(node('strong',label+'　'),node('span',row.text),node('small',reason));
+        content.append(item);
+        lines.push('- '+row.id+' ['+label+'] '+row.text+reason+' · '+[...row.evidence_ids,...row.depends_on].join(', '));
+    }
+    for(const [label,text] of [['待确认',data.question],['上次计划',data.next_step]]){
+        if(text){content.append(node('p',label+'　'+text));lines.push(label+'　'+text);}
+    }
+    const caveat='仅检查已记录的依赖和原文。旧判断仍需核实，未执行项目代码。';
+    content.append(node('small',caveat),btn('复制交接卡',()=>copy([...lines,caveat].join('\n\n')),'primary'),
+        btn('查看其他任务',taskList));
+    $('stage').replaceChildren(content);$('stage').scrollTop=0;
+    $('path').textContent='任务复核';
+}
+async function resume(task,revision=0){
+    if(state.pins.length&&!confirm('继续任务将替换当前清单。未保存的备注会丢失，继续吗？'))return;
+    const result=await api('resume',{task_id:task.task_id,revision});
+    $('dialog').close();
+    state.pins=Object.values(result.evidence).filter(p=>p.code).map(toPin);
+    state.task=result;state.issue=result.title;$('query').value=result.title;
+    resetIndex(result.index);report(result);
+}
+async function taskList(){
+    const {tasks}=await api('tasks'), out=node('div');
+    modal('本地任务 · '+state.index.repo,out);
+    if(!tasks.length)out.append(node('p','选取一段源码，点右侧「保存排查进度」。之后在同一目录打开 MCP 或 VS Code 就能继续。'));
+    for(const task of tasks){
+        const row=node('div','','bar');
+        row.append(entry(task.title,'r'+task.revision+' · '+new Date(task.updated).toLocaleString()+' · '+task.task_id,()=>resume(task)));
+        if(task.revision>1)row.append(btn('历史',()=>{
+            const rev=Number(prompt('输入版本号 1–'+task.revision));
+            if(Number.isInteger(rev)&&rev>0&&rev<=task.revision)return resume(task,rev);
+        },'muted'));
+        row.append(btn('删除',async()=>{
+            if(!confirm('永久删除「'+task.title+'」的所有本地版本？'))return;
+            await api('delete',task);
+            if(state.task?.task_id===task.task_id){
+                state.task=null;$('returnTask').hidden=true;
+                if(!state.doc)welcome();
+            }
+            await taskList();
+        },'muted'));
+        out.append(row);
+    }
+}
+function saveDialog(){
+    if(state.pins.some(p=>!p.start))return notice('请先移除差异，任务仅支持源码片段。');
+    const task=state.task, title=node('input'), conclusion=node('textarea'), question=node('input'), next=node('input');
+    title.value=(state.issue||$('query').value||state.pins[0].path).split('\n')[0].slice(0,160);title.maxLength=160;
+    title.placeholder='简短任务名';conclusion.placeholder='当前推断（依赖本次选中的所有片段）';
+    conclusion.className='brief';question.placeholder='仍需向谁确认什么？';next.placeholder='下一步先做什么？';
+    for(const el of [question,next,conclusion])el.maxLength=600;
+    async function submit(update){
+        const existing=update?{task_id:task.task_id,revision:task.revision}:{};
+        if(update&&!confirm('用当前清单和新判断建立下一版？历史版本仍可查看。'))return;
+        const saved=await api('save',{title:title.value,conclusion:conclusion.value,question:question.value,
+            next_step:next.value,items:state.pins,...existing});
+        $('dialog').close();state.task=saved;$('returnTask').hidden=true;
+        if(saved.generation!==state.index.generation)resetIndex(await api('state'));
+        notice('已保存 '+saved.task_id+' · r'+saved.revision);
+    }
+    const actions=node('div','','bar');
+    actions.append(btn('保存为新任务',()=>submit(false),'primary'));
+    if(task)actions.append(btn('更新「'+task.title.slice(0,22)+'」',()=>submit(true)));
+    modal('保存排查进度',node('p','本机保存 '+state.pins.length+' 处源码的位置、摘要和备注。请勿填写密钥。下一版需重新填写判断与待办。'),
+        title,conclusion,question,next,actions);
+    title.focus();
+}
+$('tasks').onclick=()=>taskList().catch(fail);
+$('returnTask').onclick=()=>{
+    state.navigation++;state.trail=[];welcome();report(state.task);
+};
+$('saveTask').onclick=saveDialog;
 load().catch(fail);

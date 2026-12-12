@@ -36,7 +36,7 @@ function processFor(root, moduleName, args = []) {
   });
 }
 
-function lookup(root, query, changed, token) {
+function lookup(root, request, token) {
   return new Promise((resolve, reject) => {
     const child = processFor(root, 'repopin.editor');
     const dispose = token.onCancellationRequested(() => child.kill());
@@ -53,7 +53,7 @@ function lookup(root, query, changed, token) {
       if (code !== 0) return reject(new Error(errors || '请检查 repopin.python 并安装 RepoPin。'));
       try { resolve(JSON.parse(output)); } catch { reject(new Error('RepoPin 返回格式错误。')); }
     });
-    child.stdin.end(JSON.stringify({query, changed, budget: config().get('budget', 6000)}));
+    child.stdin.end(JSON.stringify({...request, budget: config().get('budget', 6000)}));
   });
 }
 
@@ -110,10 +110,48 @@ async function locate(source) {
   if (query.length > 24000) throw new Error('请缩短到 24,000 字符以内。');
   const data = await vscode.window.withProgress({location:vscode.ProgressLocation.Notification,
     title:'RepoPin · 正在读取已保存的代码', cancellable:true}, (_, token) =>
-    lookup(root, query, source === 'changed', token));
+    lookup(root, {query, changed:source === 'changed'}, token));
   if (!data) return;
   recent = {root, rows:data.rows};
   await choose(recent);
+}
+
+async function resume() {
+  const root = await directory();
+  const read = request => vscode.window.withProgress({location:vscode.ProgressLocation.Notification,
+    title:'RepoPin · 读取本机任务', cancellable:true}, (_,token)=>lookup(root,request,token));
+  const list = await read({action:'tasks'});
+  if (!list) return;
+  if (!list.tasks.length) return vscode.window.showInformationMessage('请先在同一项目的工作台或 MCP 保存排查进度。');
+  const picked = await vscode.window.showQuickPick(list.tasks.map(t=>({
+    label:t.title,description:t.task_id+' · r'+t.revision,task:t})),{title:'RepoPin · 继续排查'});
+  if (!picked) return;
+  const result = await read({action:'resume',task_id:picked.task.task_id});
+  if (!result) return;
+  const rows = Object.values(result.evidence).sort((a,b)=>Number(!!a.code)-Number(!!b.code)).map(ref=>({
+    label:(ref.code?'$(file-code) ':'$(warning) ')+ref.path,
+    description:ref.status+' · L'+ref.original.join('–')+' → '+(ref.start||ref.hint||'不可见'),
+    detail:ref.note,ref
+  }));
+  for (const finding of result.findings) rows.push({
+    label:(finding.status==='review'?'$(warning) 待复核':'$(book) 出处一致')+' · '+finding.text,
+    detail:finding.reason_path.join(' → ')||finding.kind,ref:result.evidence[finding.reason_path.at(-1)||finding.evidence_ids[0]]
+  });
+  const selected = await vscode.window.showQuickPick(rows,{
+    title:'RepoPin · '+result.review_count+' 条判断待复核 · '+result.title,
+    placeHolder:[result.question,result.next_step].filter(Boolean).join(' · ')||'选择依据查看已保存的源码'
+  });
+  if (!selected) return;
+  const ref=selected.ref, line=ref?.start||ref?.hint;
+  if (!line) return vscode.window.showInformationMessage('此项没有可直接跳转的源码，请在工作台查看依赖。');
+  const file=path.resolve(root,ref.path);
+  const relative=path.relative(fs.realpathSync(root),fs.realpathSync(file));
+  if (relative.startsWith('..')||path.isAbsolute(relative)) throw new Error('路径不在项目内。');
+  const doc=await vscode.workspace.openTextDocument(vscode.Uri.file(file));
+  if (doc.isDirty) throw new Error('请先保存编辑器中的改动并重新接手。');
+  const range=new vscode.Range(line-1,0,(ref.end||line)-1,doc.lineAt((ref.end||line)-1).text.length);
+  if (ref.code && doc.getText(range).replace(/\r\n/g,'\n')!==ref.code) throw new Error('文件已变动，请重新接手。');
+  await vscode.window.showTextDocument(doc,{selection:range,preview:true});
 }
 
 async function openWorkbench(uri) {
@@ -145,6 +183,7 @@ async function openWorkbench(uri) {
 
 function activate(context) {
   const actions = {
+    resume,
     locate: () => locate('selection'), clipboard: () => locate('clipboard'),
     changed: () => locate('changed'), last: () => choose(recent), workbench: openWorkbench
   };

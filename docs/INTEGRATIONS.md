@@ -11,6 +11,7 @@
 |[Cytoscape.js](https://github.com/cytoscape/cytoscape.js)|static/app.js|绘制可点击的文件关系图，保留文字导航|
 |[Highlight.js](https://github.com/highlightjs/highlight.js)|static/app.js|本地给源码着色，不将仓库内容发往 CDN|
 |[MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk)|server.py|工具定义、入参解析与 stdio 协议|
+|[SQLite](https://sqlite.org/)、Python graphlib|memory.py|本地版本记录、并发写入检查、依赖排序和循环检测|
 |[VS Code API](https://github.com/microsoft/vscode)|editors/vscode|原生 QuickPick、命令面板、编辑器选择与位置跳转|
 |[HTTPX](https://github.com/encode/httpx)、[Ollama](https://github.com/ollama/ollama)|assistant.py|用户确认后向本地或指定服务的兼容端点提交选中资料。Ollama 需另行运行|
 |[DuckDB](https://github.com/duckdb/duckdb)、[scikit-learn](https://github.com/scikit-learn/scikit-learn)|benchmark/|历史数据与排序原型使用的可选依赖，工作台运行时不需要|
@@ -33,9 +34,16 @@ flowchart LR
     Q --> M[MCP 工具]
     Q --> V[VS Code 位置跳转]
     M --> C[引用与当前行复核]
+    P --> T[SQLite 任务版本]
+    M --> T
+    T --> H[重新定位与判断复核]
+    S --> H
+    H --> W
+    H --> V
+    H --> M
 ```
 
-工作台持有项目快照，搜索与跳转只接受当前索引内的相对路径。Git 子进程接收参数数组。模型输出不能触发命令执行。VS Code 走一次性标准输入进程，MCP 和工作台各自维护进程内索引。三个入口复用同一套定位代码，彼此不共享会话。超大仓库与连续重复查询的延迟尚未测量。
+工作台持有项目快照，搜索与跳转只接受当前索引内的相对路径。Git 子进程接收参数数组。模型输出不能触发命令执行。VS Code 走一次性标准输入进程，MCP 和工作台各自维护进程内索引。三个入口通过同一用户目录共享已保存的任务。临时查询和未保存清单仍按会话隔离。超大仓库与连续重复查询的延迟尚未测量。
 
 ## 前端依赖许可
 

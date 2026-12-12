@@ -1,5 +1,6 @@
 """A shared, read-only workspace for the local app and MCP tools."""
 from collections import Counter
+from hashlib import sha256
 from pathlib import Path
 import json
 import re
@@ -73,7 +74,7 @@ class Project:
         self.stamps = {}
         self.refresh()
 
-    def refresh(self):
+    def refresh(self, verify=False):
         with self.lock:
             docs, stamps, size = {}, {}, 0
             limited = False
@@ -85,24 +86,32 @@ class Project:
                         limited = True
                         break
                     stamp = (info.st_mtime_ns, info.st_size)
-                    if self.stamps.get(name) == stamp:
+                    if not verify and self.stamps.get(name) == stamp:
                         docs[name] = self.docs[name]
                     else:
                         raw = path.read_bytes()
                         if b"\0" in raw:
                             continue
-                        text = raw.decode("utf-8-sig", "replace")
-                        if not text.strip():
-                            continue
-                        docs[name] = document(name, text)
+                        digest = sha256(raw).hexdigest()
+                        if name in self.docs and self.docs[name].digest == digest:
+                            docs[name] = self.docs[name]
+                        else:
+                            text = raw.decode("utf-8-sig", "replace")
+                            if not text.strip():
+                                continue
+                            docs[name] = document(name, text)
+                            docs[name].digest = digest
                     stamps[name] = stamp
                 except OSError:
                     continue
+            changed = self.stamps != stamps or any(self.docs.get(k) is not d for k,d in docs.items())
             self.docs, self.stamps = docs, stamps
             self.edges = links(docs)
-            self.branch, self.changes = git_changes(self.root, docs)
+            branch, changes = git_changes(self.root, docs)
+            if not self.generation or changed or branch != self.branch or changes != self.changes:
+                self.generation += 1
+            self.branch, self.changes = branch, changes
             self.limited = limited
-            self.generation += 1
             return self.summary()
 
     def summary(self):

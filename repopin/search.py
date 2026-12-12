@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import ast
 from collections import Counter, defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import math
 from pathlib import Path, PurePosixPath
 import re
@@ -80,10 +80,12 @@ class Doc:
     size: int
     defs: dict[str, int]
     imports: set[str]
+    sites: dict[str, int] = field(default_factory=dict)
+    digest: str = ""
 
 
 def parse(path, text):
-    definitions, imports = {}, set()
+    definitions, imports, sites = {}, set(), {}
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", SyntaxWarning)
@@ -92,11 +94,14 @@ def parse(path, text):
             if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
                 definitions.setdefault(node.name.lower().strip("_"), node.lineno)
             elif isinstance(node, ast.ImportFrom):
-                imports.update(item.name.lower().strip("_") for item in node.names)
+                for item in node.names:
+                    name = item.name.lower().strip("_")
+                    imports.add(name)
+                    sites.setdefault(name, item.lineno)
     except (SyntaxError, RecursionError, ValueError):
         pass
     counts = Counter(tokens(path + "\n" + text))
-    return Doc(path, text.splitlines(), counts, sum(counts.values()), definitions, imports)
+    return Doc(path, text.splitlines(), counts, sum(counts.values()), definitions, imports, sites)
 
 
 def analyze(files, query, extra=""):

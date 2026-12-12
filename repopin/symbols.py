@@ -1,6 +1,7 @@
 """Extract navigation hints, not a type-resolved call graph."""
 from collections import Counter
 from functools import lru_cache
+from hashlib import sha256
 from importlib import import_module
 from pathlib import PurePosixPath
 import re
@@ -72,12 +73,15 @@ def document(path, text):
     definitions = tree_names(text, lang)
     freq = Counter(tokens(path + "\n" + text))
     # Code references are only candidates. Shared words in docs do not form edges.
-    uses = set()
+    sites = {}
     if lang not in {"markdown", "plaintext", "css", "html", "sql"}:
-        uses = {s.lower().strip("_") for s in re.findall(
-            r"\b([A-Za-z_]\w{2,})\s*\(", text)}
-        uses.difference_update(definitions.keys() | GENERIC)
-    return Doc(path, text.splitlines(), freq, sum(freq.values()), definitions, uses)
+        line, offset = 1, 0
+        for match in re.finditer(r"\b([A-Za-z_]\w{2,})\s*\(", text):
+            line += text.count("\n", offset, match.start())
+            offset = match.start()
+            sites.setdefault(match[1].lower().strip("_"), line)
+    uses = sites.keys() - definitions.keys() - GENERIC
+    return Doc(path, text.splitlines(), freq, sum(freq.values()), definitions, uses, sites)
 
 
 def links(docs):
@@ -91,7 +95,10 @@ def links(docs):
         for name in sorted(doc.imports):
             target = owners.get(name)
             if target and target != path:
-                edges.append(dict(source=path, target=target, symbol=name,
-                                  line=docs[target].defs[name],
+                identity = "\0".join((path, target, name, doc.digest, docs[target].digest))
+                handle = "R-" + sha256(identity.encode()).hexdigest()[:20]
+                line = docs[target].defs[name]
+                edges.append(dict(source=path, target=target, symbol=name, handle=handle,
+                                  source_line=doc.sites.get(name), target_line=line, line=line,
                                   kind="import" if language(path) == "python" else "reference"))
     return edges

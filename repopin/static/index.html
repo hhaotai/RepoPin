@@ -13,6 +13,7 @@
   <div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#a5f3c4"/><path d="M12 8 5 16l7 8m8-16 7 8-7 8" stroke="#123638" stroke-width="2.8" fill="none"/><circle cx="16" cy="16" r="3.6" fill="#156254"/></svg>RepoPin</div>
   <b id="repo">正在连接</b><span id="branch" class="badge"></span>
   <div class="push"></div>
+  <button id="tasks">继续任务</button>
   <button id="quick" title="搜索文件、符号或文本">⌕　快速查找　<kbd>Ctrl K</kbd></button>
   <button id="refresh">↻　刷新索引</button>
   <span class="online">●　本机</span>
@@ -37,6 +38,7 @@
   <div class="topline">
     <button id="back" title="上一次查看">←</button>
     <strong class="path" id="path">浏览仓库</strong><span class="push"></span>
+    <button id="returnTask" hidden>返回复核</button>
     <button id="copyPath" class="subtle">复制位置</button>
   </div>
   <div class="modes"><nav class="tabs" id="views"><button data-view="ranges">片段</button><button data-view="source">源码</button><button data-view="graph">关系图</button><button data-view="diff">差异</button></nav>
@@ -48,6 +50,7 @@
   <div class="bar"><h2>证据清单 <span id="count">0</span></h2><button class="muted" id="clear">清空</button></div>
   <div class="bar"><div id="used">0 / 6,000 字符</div><button id="collect">收集候选</button></div>
   <progress max="6000" value="0" id="meter"></progress>
+  <button id="saveTask">保存排查进度</button>
   <div id="pins" class="scroll"></div>
   <div class="compose">
     <label for="intent">交给编程助手</label>
